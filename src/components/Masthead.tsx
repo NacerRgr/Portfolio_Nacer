@@ -6,9 +6,6 @@ import { alpha, type SxProps, type Theme } from "@mui/material/styles";
 import { useActiveSlideIndex, useSlideActions, type Slide } from "./SlideDeck";
 import { LineArrow } from "./ArrowButton";
 import { CloseIcon, MenuIcon, PaperPlaneIcon, IconWash } from "./SketchIcons";
-import { profile } from "../data/cv";
-// Face crop of the illustrated portrait, 2x for the 36px avatar.
-import avatar from "../assets/portrait-ghibli-face.png?w=72&quality=80&format=webp";
 import { pageFrame, colors, fonts } from "../theme";
 
 const display = fonts.display;
@@ -111,8 +108,6 @@ export function Masthead() {
   );
 }
 
-// No bar, border or divider: the avatar, links and "Let's talk" sit straight on the painted page.
-// The brush stroke under the active link and the paper-plane dab give it all the structure it needs.
 const barSx = {
   display: "grid",
   gridTemplateColumns: { xs: "minmax(0, 1fr) auto", md: "minmax(0, 1fr) auto minmax(0, 1fr)" },
@@ -184,30 +179,22 @@ function Brand({ onHome }: { onHome: () => void }) {
     <Box
       component="a"
       href="#main"
-      aria-label={`${profile.displayName}, back to home`}
+      aria-label="NStudio, back to home"
       onClick={onHome}
       sx={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 1.25,
         justifySelf: "start",
         minWidth: 0,
-        color: "text.primary",
-        textDecoration: "none",
-        borderRadius: "50%",
-        "& img": { transition: `transform 0.4s ${slideEase}` },
-        "&:hover img": { transform: "scale(1.08)" },
-        "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 4 },
+        minHeight: 44,
+        "&:focus-visible": { outline: "2px solid #214FDD", outlineOffset: 4 },
       }}
     >
       <Box
         component="img"
-        src={avatar}
-        alt=""
-        width={36}
-        height={36}
-        decoding="async"
-        sx={{ display: "block", width: 36, height: 36, borderRadius: "50%", objectFit: "cover", flexShrink: 0, border: `2px solid ${colors.bgRaised}`, boxShadow: `0 0 0 1px ${colors.line}, 0 4px 10px ${alpha(colors.navy, 0.12)}` }}
+        src="/nstudio.svg"
+        alt="NStudio"
+        sx={{ display: "block", width: { xs: 126, lg: 156 }, maxWidth: "100%", height: "auto" }}
       />
     </Box>
   );

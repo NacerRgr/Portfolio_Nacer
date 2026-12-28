@@ -1,0 +1,88 @@
+.process { background: #f7f8fb; text-align: center }
+.process h2 { margin: 12px 0 }
+.step-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 42px auto 28px;
+  max-width: 1000px;
+  isolation: isolate;
+  position: relative;
+}
+.step-track::before {
+  content: '';
+  position: absolute;
+  top: 23px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 1px;
+  background: #ccd4e5;
+  z-index: -1;
+}
+.step-track button { display: grid; justify-items: center; gap: 10px; color: var(--muted); font-weight: 550 }
+.step-track button span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #d5dbe7;
+  box-shadow: 0 0 0 7px #f7f8fb;
+  font-size: 15px;
+}
+.step-track button:hover, .step-track [aria-selected=true] { color: var(--blue) }
+.step-track button:hover span { border-color: var(--blue) }
+.step-track [aria-selected=true] span { background: var(--blue); border-color: var(--blue); color: white; box-shadow: 0 0 0 6px #e4ebff }
+.stage-panel {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 6%;
+  align-items: center;
+  max-width: 1060px;
+  margin: auto;
+  padding: clamp(26px, 3.4vw, 48px);
+  text-align: left;
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #e6e9f1;
+}
+.stage-panel h3 { font-size: clamp(24px, 2vw, 30px); margin-bottom: 12px }
+.stage-panel p { font-size: 17px }
+.step-outcome, .stage-panel button, .commitments, .commitments span { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500 }
+.step-outcome { margin: 18px 0 22px }
+.step-outcome svg, .commitments svg { color: var(--blue); flex-shrink: 0; font-size: 18px }
+.stage-panel button { border-radius: 99px }
+.commitments { justify-content: center; gap: 16px 5vw; flex-wrap: wrap; margin-top: 32px; color: var(--muted) }
+.step-visual { width: 100%; color: var(--blue); font-size: 16px }
+.step-window { filter: drop-shadow(0 6px 9px #19377c12) }
+.step-code { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .step-track button span { transition: background .25s, box-shadow .25s }
+  .started .step-pop { animation: step-reveal .38s .25s backwards }
+  .started .step-tick { stroke-dasharray: 1; animation: step-draw .34s .54s backwards }
+  .started .step-result { animation: step-reveal .48s 1s backwards }
+  .started .step-code { animation: step-code .98s both }
+  .started .step-load, .started .step-grow { transform-box: fill-box; transform-origin: left bottom; animation: step-progress 1s both }
+  .started .step-grow { animation-duration: .5s }
+  .started .step-result .step-grow { animation-name: step-columns }
+}
+@keyframes step-reveal { from { opacity: 0; transform: translateY(8px) } }
+@keyframes step-code { 0%, 100% { opacity: 0 } 15%, 75% { opacity: 1 } }
+@keyframes step-draw { from { stroke-dashoffset: 1 } }
+@keyframes step-progress { from { transform: scaleX(0) } }
+@keyframes step-columns { from { transform: scaleY(0) } }
+@media (max-width: 800px) {
+  .stage-panel { grid-template-columns: 100%; gap: 14px; max-width: 540px; padding: 18px 22px 26px }
+  .step-visual { max-width: 304px; margin: auto }
+  .stage-panel p { font-size: 16px }
+  .step-track { margin: 28px auto 20px; max-width: 560px }
+  .step-track button { font-size: clamp(11px, 3vw, 15px) }
+  .step-track button span { width: 38px; height: 38px; font-size: 13px }
+  .step-track::before { top: 19px }
+  .commitments { display: grid; justify-items: start; gap: 12px }
+}
+@media (max-width: 420px) {
+  .step-track { margin-inline: -4% }
+  .step-track button { letter-spacing: -.035em }
+  .stage-panel button { width: 100%; font-size: 14px }
+}

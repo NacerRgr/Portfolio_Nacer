@@ -1,16 +1,14 @@
 import { alpha, createTheme } from "@mui/material/styles";
 
-// Palette sampled from the Ghibli-style portrait: cloud cream paper, suit navy, painted sky,
-// leaf green and rooftop terracotta. Text-bearing colors are deepened to pass WCAG AA on cream.
 export const colors = {
-  bg: "#FAF5EA", // cloud cream paper
+  bg: "#FFFFFF",
   bgRaised: "#FFFDF7",
   navy: "#232A45", // suit navy (headings)
   text: "#2A3150",
   textSoft: "#525A72",
   textFaint: "#646B80",
-  accent: "#2F6E9E", // painted sky, deepened for text and white-on-blue buttons
-  accentHover: "#255A83",
+  accent: "#214FDD",
+  accentHover: "#173BAE",
   accentSoft: "#E4F0F7", // pale sky wash
   accentMuted: "#90C2DF", // the sky itself (decorative)
   // Warm tones are decorative only (too light for text on cream).
