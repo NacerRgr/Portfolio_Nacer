@@ -97,3 +97,75 @@ dialog.story { width: min(840px, 94%) }
   .preview-controls > button { width: 40px }
   .work-call { padding: 20px }
 }
+
+/* The covers and enlarged details use the same source pixels as the previews. */
+.work-preview { position: relative; container-type: inline-size }
+.work-screen { position: relative; isolation: isolate; aspect-ratio: 1.6 }
+.work-cover {
+  --ink-cover: #104c45;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  text-align: left;
+  color: var(--ink-cover);
+  background: linear-gradient(126deg, #e3faf4 0%, #bfeadd 62%, #8cd6c4);
+}
+.preview-demo .work-cover {
+  --ink-cover: #82341f;
+  background: linear-gradient(126deg, #fff1e6 0%, #f7d2be 62%, #ebaa89);
+}
+.work-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(currentColor .8px, transparent 1px) 0 0 / 14px 14px;
+  opacity: .14;
+  mask-image: linear-gradient(110deg, transparent 25%, black);
+}
+.cover-logo, .cover-summary, .cover-screen, .cover-detail, .work-cover > svg { position: absolute }
+.cover-logo {
+  left: 6%; top: 6.5%; width: 29%; aspect-ratio: 79/19;
+  background-size: 886% auto;
+  background-position: 1% 2.45%;
+  mix-blend-mode: multiply;
+}
+.preview-demo .cover-logo {
+  width: 34%; aspect-ratio: 92/19;
+  background-size: 761% auto;
+  background-position: 5.55% 2.35%;
+}
+.cover-summary { left: 6.35%; top: 18.5%; font-size: 2.7cqw; font-weight: 500; letter-spacing: -.025em }
+.work-cover > svg {
+  top: 8%; right: 6%; width: 8%; height: auto; padding: 1.8%;
+  background: #ffffffb8; border-radius: 50%;
+}
+.cover-screen {
+  left: 6%; top: 31%; width: 84%; height: auto;
+  border-radius: 1.65cqw;
+  box-shadow: 0 1.8cqw 4cqw #10252e24, 0 0 0 1px #ffffff90;
+}
+.cover-detail {
+  width: 62%; right: 4%; bottom: 7%; aspect-ratio: 370/90;
+  overflow: hidden; border-radius: 1.4cqw; background: white;
+  box-shadow: 0 1.4cqw 4cqw #18263c36, 0 0 0 1px #142c4012;
+}
+.cover-detail img { max-width: none; width: 189.19%; transform: translate(-17.4%, -59.9%) }
+.preview-demo .cover-detail { aspect-ratio: 416/96 }
+.preview-demo .cover-detail img { width: 168.27%; transform: translate(-35%, -32.8%) }
+.work-preview[data-covered=false] .work-cover { opacity: 0; pointer-events: none }
+.work-preview[data-covered=true] .work-screen { box-shadow: none }
+.work-preview .preview-toggle { width: auto; display: flex; padding-inline: 10px; gap: 8px; font-size: inherit }
+.preview-toggle svg { font-size: 16px }
+@media (prefers-reduced-motion: no-preference) {
+  .work-cover { transition: opacity .32s ease }
+  .cover-detail, .cover-screen { transition: transform .46s cubic-bezier(.22,.7,.25,1) }
+  .work-preview[data-covered=false] .cover-detail { transform: translateY(14%) }
+  .work-preview[data-covered=false] .cover-screen { transform: translateY(-5%) scale(1.05) }
+}
+@container (max-width: 500px) {
+  .work-screen { aspect-ratio: 1.5 }
+  .cover-summary { font-size: 3.25cqw }
+  .window-title { height: 8cqw }
+  .docomptia-wordmark, .project-brand { transform: scale(.8) }
+}

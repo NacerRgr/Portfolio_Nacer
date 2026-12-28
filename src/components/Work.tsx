@@ -22,13 +22,28 @@ const projects = projectCopy.map(project => ({
 type Project = typeof projects[number]
 type Open = (panel: Panel) => void
 
+function Thumbnail({ project }: { project: Project }) {
+  const story = project.panel === 'story'
+  const src = project.screens[0][0]
+  return <span className="work-cover" aria-hidden="true">
+    <span className="cover-logo" style={{ backgroundImage: 'url(' + src + ')' }} />
+    <span className="cover-summary">{story ? 'Invoice automation' : 'Multilingual WhatsApp support'}</span>
+    <FiArrowUpRight />
+    <img className="cover-screen" src={src} loading="lazy" alt="" />
+    <span className="cover-detail"><img src={src} loading="lazy" alt="" /></span>
+  </span>
+}
+
 function Preview({ project, open }: { project: Project, open: Open }) {
   const swipeStart = useRef<number | null>(null)
   const swiped = useRef(false)
   const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [visible, setVisible] = useState(false)
-  const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [mode, setMode] = useState<'cover' | 'hover' | 'play' | 'paused'>('cover')
+  const touch = useRef(false)
+  const playing = mode === 'hover' || mode === 'play'
+  const covered = mode === 'cover'
   const [index, select] = useState(0)
   const { screens, name, panel } = project
 
@@ -36,7 +51,7 @@ function Preview({ project, open }: { project: Project, open: Open }) {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= .35), { threshold: .35 })
     observer.observe(frame.current!)
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => pause(motion.matches)
+    const update = () => setMode('cover')
     motion.addEventListener('change', update)
     return () => {
       observer.disconnect()
@@ -46,18 +61,25 @@ function Preview({ project, open }: { project: Project, open: Open }) {
 
   useEffect(() => {
     const player = video.current
-    if (!visible || paused) return
+    if (!visible || !playing) return
     if (player) {
-      player.play().catch(error => { if (error.name !== 'AbortError') pause(true) })
+      player.play().catch(error => { if (error.name !== 'AbortError') setMode('paused') })
       return () => player.pause()
     }
     const timer = window.setInterval(() => select(i => (i + 1) % screens.length), 3600)
     return () => window.clearInterval(timer)
-  }, [visible, paused, screens])
+  }, [visible, playing, screens])
 
-  return <div ref={frame} className={'work-preview preview-' + panel}>
+  return <div ref={frame} className={'work-preview preview-' + panel} data-covered={covered}
+    onPointerLeave={() => setMode(current => current === 'hover' ? 'cover' : current)}>
     <button className="work-screen" aria-label={'Open ' + name}
+      onPointerEnter={event => {
+        if (event.pointerType === 'mouse' && covered && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          setMode('hover')
+        }
+      }}
       onPointerDown={event => {
+        touch.current = event.pointerType === 'touch'
         swiped.current = false
         swipeStart.current = event.pointerType === 'touch' && screens.length > 1 ? event.clientX : null
       }}
@@ -68,12 +90,19 @@ function Preview({ project, open }: { project: Project, open: Open }) {
         swipeStart.current = null
         if (Math.abs(delta) < 40) return
         swiped.current = true
-        pause(true)
+        setMode('paused')
         select(i => (i + (delta < 0 ? 1 : -1) + screens.length) % screens.length)
       }}
       onClick={event => {
-        if (!swiped.current || event.detail === 0) open(panel)
+        if (swiped.current && event.detail !== 0) return
+        if (touch.current && event.detail !== 0 && covered) {
+          setMode('play')
+          return
+        }
+        setMode('cover')
+        open(panel)
       }}>
+      <Thumbnail project={project} />
       <span className="window-title">
         <i />
         {panel === 'story' ? (
@@ -93,12 +122,13 @@ function Preview({ project, open }: { project: Project, open: Open }) {
       </span>
     </button>
     <div className="preview-controls">
-      <button aria-label={(paused ? 'Play ' : 'Pause ') + name + ' preview'} onClick={() => pause(!paused)}>
-        {paused ? <FiPlay /> : <FiPause />}
+      <button className="preview-toggle" aria-label={(playing ? 'Pause ' : 'Play ') + name + ' preview'}
+        onClick={() => setMode(playing ? 'paused' : 'play')}>
+        {playing ? <FiPause /> : <FiPlay />}
+        {covered ? 'Play preview' : screens[index][1]}
       </button>
-      {screens[index][1]}
       {screens.length > 1 && <div>{screens.map(([src, label], i) =>
-        <button key={src} aria-label={label} aria-pressed={i === index} onClick={() => { select(i); pause(true) }} />)}</div>}
+        <button key={src} aria-label={label} aria-pressed={!covered && i === index} onClick={() => { select(i); setMode('paused') }} />)}</div>}
     </div>
   </div>
 }
