@@ -1,0 +1,41 @@
+.inquiry {
+  --field-focus: #315def;
+  --field-ring: #315def22;
+  --field-error: #ac3029;
+  --field-ok: #08794d;
+  --field-muted: var(--muted);
+  min-width: 0;
+}
+#contact .inquiry {
+  --field-focus: #9ab6ff;
+  --field-ring: #709aff29;
+  --field-error: #ffaaa3;
+  --field-ok: #6ae1ac;
+  --field-muted: #b7bfce;
+}
+.inquiry label { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 500 }
+.inquiry label svg { color: var(--field-ok); stroke-width: 2.6 }
+.inquiry-field:focus-within label { color: var(--field-focus) }
+.inquiry-field :is(input, textarea) { scroll-margin-block: 18px; font-size: 16px; line-height: 1.4 }
+.inquiry-field textarea { resize: vertical; min-height: 104px; max-height: 36vh }
+.inquiry-field :is(input, textarea):focus {
+  outline: 2px solid var(--field-focus);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--field-ring);
+}
+.inquiry-field [aria-invalid=true]:is(input, textarea) { outline: 2px solid var(--field-error); outline-offset: 0 }
+.inquiry-hint { display: flex; gap: 8px; justify-content: space-between; padding-top: 5px; min-height: 29px; font-size: 13px; color: var(--field-muted); font-variant-numeric: tabular-nums }
+.inquiry-hint span:first-child { color: var(--field-error) }
+.inquiry-hint span + span { white-space: nowrap }
+.inquiry-fallback { font-size: 14px; margin-top: 16px; overflow-wrap: anywhere }
+.inquiry-fallback button { display: flex; align-items: center; gap: 7px; color: var(--field-focus) }
+.inquiry .primary { border-radius: 999px }
+@media (prefers-reduced-motion: no-preference) {
+  .inquiry-field :is(input, textarea) { transition: box-shadow .22s, outline-color .22s }
+  .inquiry-field label { transition: color .2s }
+  .inquiry label svg, .inquiry-fallback, .contact-details [role=status]:not(:empty) { animation: inquiry-reveal .25s ease-out }
+  .inquiry .primary, .inquiry .primary svg { transition: transform .22s, background-color .22s }
+  .inquiry .primary:hover svg { transform: translate(2px,-2px) }
+  .inquiry .primary:active { transform: scale(.98) }
+}
+@keyframes inquiry-reveal { from { opacity: 0; transform: translateY(3px) } }

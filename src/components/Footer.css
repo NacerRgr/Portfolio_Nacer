@@ -50,7 +50,7 @@
 .contact-details button:hover, #contact a:hover { color: #b5caff }
 .contact-details [role=status] { position: absolute; top: 100%; color: #b5caff; font-size: 14px }
 #contact form { color-scheme: dark }
-#contact label { font-size: 15px; font-weight: 500; margin-bottom: 18px }
+#contact label { font-size: 15px }
 #contact input, #contact textarea {
   margin-top: 8px;
   padding: 14px 16px;
@@ -85,4 +85,11 @@
   #contact nav { gap: 10px; flex-wrap: wrap }
   #contact form .primary { width: 100% }
   #contact h2 { font-size: clamp(34px, 10.4vw, 48px) }
+}
+@media (max-width: 600px) {
+  .contact-grid { padding-block: 42px; gap: 32px }
+  .contact-grid > div .primary { width: 100%; margin: 22px 0 }
+  #contact .footer-nav nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 14px }
+  #contact .footer-nav nav { row-gap: 0 }
+  .footer-bottom nav { width: 100%; justify-content: space-between }
 }

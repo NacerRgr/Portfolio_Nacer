@@ -1,3 +1,4 @@
+import { StudioChat } from './components/StudioChat'
 import { Footer } from './components/Footer'
 import { Faq } from './components/Faq'
 import { Process } from './components/Process'
@@ -24,9 +25,9 @@ export default function App() {
           <h1>Your technical partner,<br />from idea to impact.</h1>
           <p>Work directly with a software engineer who builds, automates and maintains your product.</p>
           <div className="actions">
-            <button className="primary" onClick={book} aria-describedby="call-details"><FiCalendar aria-hidden="true" />Book a free 30-min call</button>
-            <a href="#work">See client results <FiArrowUpRight aria-hidden="true" /></a>
-            <small id="call-details">Google Meet · No commitment</small>
+            <button className="primary" onClick={book} aria-describedby="call-details"><FiCalendar aria-hidden="true" /><span>Book a free <span className="wide-label">30-min </span>call</span></button>
+            <a href="#work"><span className="wide-label">See client results</span><span className="short-label">View work</span> <FiArrowUpRight aria-hidden="true" /></a>
+            <small id="call-details"><span className="short-label">30 min · </span>Google Meet · No commitment</small>
           </div>
         </div>
         <HeroWorkflow />
@@ -39,6 +40,7 @@ export default function App() {
       <Faq open={setPanel} />
     </main>
     <Footer book={book} />
+    <StudioChat open={setPanel} />
     {panel && <ProjectDialog key={panel} panel={panel} open={setPanel} close={() => setPanel(null)} />}
   </>
 }

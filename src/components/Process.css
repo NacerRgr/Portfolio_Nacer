@@ -1,23 +1,32 @@
 .process { background: #f7f8fb; text-align: center }
 .process h2 { margin: 12px 0 }
+.step-runway { margin-top: 42px; --progress: 0 }
+.step-runway.is-scrolling { height: calc(var(--travel) + var(--panel-height)) }
+.is-scrolling .step-sticky { position: sticky; top: var(--inset) }
+.stage-copy { display: grid; justify-items: start }
+.stage-copy > div { grid-area: 1 / 1 }
+.stage-copy > [aria-hidden=true] { visibility: hidden }
 .step-track {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: 42px auto 28px;
+  margin: 0 auto 28px;
   max-width: 1000px;
   isolation: isolate;
   position: relative;
 }
-.step-track::before {
+.step-track::before, .step-track::after {
   content: '';
   position: absolute;
   top: 23px;
   left: 12.5%;
   right: 12.5%;
-  height: 1px;
+  height: 2px;
   background: #ccd4e5;
   z-index: -1;
 }
+.step-track::after { background: var(--blue); transform-origin: left; transform: scaleX(var(--progress)) }
+.step-track button .step-done { color: var(--blue); background: #e6edff; border-color: #c9d8ff }
+.step-done svg { stroke-width: 2.6; font-size: 19px }
 .step-track button { display: grid; justify-items: center; gap: 10px; color: var(--muted); font-weight: 550 }
 .step-track button span {
   display: grid;
@@ -57,7 +66,12 @@
 .step-window { filter: drop-shadow(0 6px 9px #19377c12) }
 .step-code { opacity: 0 }
 @media (prefers-reduced-motion: no-preference) {
-  .step-track button span { transition: background .25s, box-shadow .25s }
+  .step-track button span { transition: background .25s, box-shadow .25s, border-color .25s }
+  .step-track::after { transition: transform .12s linear }
+  .step-track [aria-selected=true] span, .step-done svg { animation: step-mark .35s ease-out }
+  .started .stage-copy > [aria-hidden=false], .started .step-visual { animation: step-reveal .32s ease-out backwards }
+  .started .step-outcome { transition: opacity .32s }
+  .stage-copy > [aria-hidden=true] .step-outcome { opacity: 0 }
   .started .step-pop { animation: step-reveal .38s .25s backwards }
   .started .step-tick { stroke-dasharray: 1; animation: step-draw .34s .54s backwards }
   .started .step-result { animation: step-reveal .48s 1s backwards }
@@ -66,6 +80,7 @@
   .started .step-grow { animation-duration: .5s }
   .started .step-result .step-grow { animation-name: step-columns }
 }
+@keyframes step-mark { from { transform: scale(.8) } 60% { transform: scale(1.06) } }
 @keyframes step-reveal { from { opacity: 0; transform: translateY(8px) } }
 @keyframes step-code { 0%, 100% { opacity: 0 } 15%, 75% { opacity: 1 } }
 @keyframes step-draw { from { stroke-dashoffset: 1 } }
@@ -75,14 +90,21 @@
   .stage-panel { grid-template-columns: 100%; gap: 14px; max-width: 540px; padding: 18px 22px 26px }
   .step-visual { max-width: 304px; margin: auto }
   .stage-panel p { font-size: 16px }
-  .step-track { margin: 28px auto 20px; max-width: 560px }
+  .step-runway { margin-top: 28px }
+  .step-track { margin: 0 auto 20px; max-width: 560px }
   .step-track button { font-size: clamp(11px, 3vw, 15px) }
   .step-track button span { width: 38px; height: 38px; font-size: 13px }
-  .step-track::before { top: 19px }
+  .step-track::before, .step-track::after { top: 19px }
   .commitments { display: grid; justify-items: start; gap: 12px }
 }
 @media (max-width: 420px) {
   .step-track { margin-inline: -4% }
   .step-track button { letter-spacing: -.035em }
   .stage-panel button { width: 100%; font-size: 14px }
+}
+@media (max-width: 600px) {
+  .stage-panel { gap: 8px; padding: 12px 18px 20px }
+  .step-visual { max-width: 232px }
+  .stage-panel button { width: 100% }
+  .commitments { margin-top: 22px; gap: 8px }
 }
