@@ -55,18 +55,75 @@ function StepVisual({ stage }: { stage: typeof steps[number]['label'] }) {
 export function Process({ book }: { book: () => void }) {
   const [active, select] = useState(0)
   const [started, start] = useState(false)
-  const panel = useRef<HTMLDivElement>(null)
+  const runway = useRef<HTMLDivElement>(null)
+  const timeline = useRef<HTMLDivElement>(null)
+  const manual = useRef<number | null>(null)
   const step = steps[active]
 
+  function choose(index: number) {
+    manual.current = index
+    select(index)
+    runway.current?.style.setProperty('--progress', String(index / (steps.length - 1)))
+  }
+
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        start(true)
-        observer.disconnect()
+    const area = runway.current!
+    const card = timeline.current!
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let previous = 0
+    let distance = 0
+    let inset = 0
+
+    function update() {
+      frame = 0
+      const top = area.getBoundingClientRect().top
+      if (top > window.innerHeight || top + area.offsetHeight < 0) return
+      if (top < window.innerHeight * .8) start(true)
+      if (!distance) return
+
+      const progress = Math.min(1, Math.max(0, (inset - top) / distance))
+      const next = Math.min(steps.length - 1, Math.floor(progress * (steps.length - 1)))
+      if (next !== previous) {
+        previous = next
+        manual.current = null
+        select(next)
       }
-    }, { threshold: .25 })
-    observer.observe(panel.current!)
-    return () => observer.disconnect()
+      if (manual.current === null) area.style.setProperty('--progress', String(progress))
+    }
+
+    function measure() {
+      const room = window.innerHeight - card.offsetHeight
+      inset = Math.max(100, (room + 84) / 2)
+      distance = !motion.matches && room >= 120
+        ? Math.round(Math.min(360, window.innerHeight * .38)) * (steps.length - 1)
+        : 0
+      area.style.setProperty('--panel-height', card.offsetHeight + 'px')
+      // Leave room to read the last step before the panel scrolls away.
+      area.style.setProperty('--travel', Math.round(distance * 1.18) + 'px')
+      area.style.setProperty('--inset', inset + 'px')
+      area.classList.toggle('is-scrolling', distance > 0)
+      if (!distance) area.style.setProperty('--progress', String((manual.current ?? previous) / (steps.length - 1)))
+      schedule()
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(card)
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', measure)
+    motion.addEventListener('change', measure)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', measure)
+      motion.removeEventListener('change', measure)
+    }
   }, [])
 
   return <section id="process" className="process section" aria-labelledby="process-title">
@@ -74,28 +131,36 @@ export function Process({ book }: { book: () => void }) {
       <span className="eyebrow">How we’ll work together</span>
       <h2 id="process-title">From our first call to your first launch.</h2>
       <p>You’ll know what we’re building, what it costs and how it’s progressing.</p>
-      <div className="step-track" role="tablist" aria-label="Project stages">
-        {steps.map(({label}, i) =>
-          <button key={label} role="tab" id={'stage-' + i} aria-selected={i === active}
-            aria-controls="stage-details" tabIndex={active === i ? 0 : -1}
-            onClick={() => select(i)} onKeyDown={event => {
-              const keys = { ArrowRight: (i+1) % steps.length, ArrowLeft: (i+steps.length-1) % steps.length, Home: 0, End: steps.length-1 }
-              const next = keys[event.key as keyof typeof keys]
-              if (next === undefined) return
-              event.preventDefault()
-              select(next)
-              document.getElementById('stage-' + next)?.focus()
-            }}>
-            <span>0{i+1}</span>{label}
-          </button>)}
-      </div>
-      <div ref={panel} className={started ? 'stage-panel started' : 'stage-panel'} id="stage-details" role="tabpanel" aria-labelledby={'stage-' + active}>
-        <StepVisual key={step.label} stage={step.label}/>
-        <div>
-          <h3>{step.title}</h3>
-          <p>{step.text}</p>
-          <div className="step-outcome"><FiCheck aria-hidden="true"/>{step.outcome}</div>
-          <button className="primary" onClick={book}><FiCalendar aria-hidden="true"/>Book a free 30-min call</button>
+      <div className="step-runway" ref={runway}>
+        <div className="step-sticky" ref={timeline}>
+          <div className="step-track" role="tablist" aria-label="Project stages">
+            {steps.map(({label}, i) =>
+              <button key={label} role="tab" id={'stage-' + i} aria-selected={i === active}
+                aria-controls="stage-details" tabIndex={active === i ? 0 : -1}
+                onClick={() => choose(i)} onKeyDown={event => {
+                  const keys = { ArrowRight: (i+1) % steps.length, ArrowLeft: (i+steps.length-1) % steps.length, Home: 0, End: steps.length-1 }
+                  const next = keys[event.key as keyof typeof keys]
+                  if (next === undefined) return
+                  event.preventDefault()
+                  choose(next)
+                  document.getElementById('stage-' + next)?.focus({ preventScroll: true })
+                }}>
+                <span aria-hidden="true" className={i < active ? 'step-done' : undefined}>
+                  {i < active ? <FiCheck /> : '0' + (i + 1)}
+                </span>{label}
+              </button>)}
+          </div>
+          <div className={started ? 'stage-panel started' : 'stage-panel'} id="stage-details" role="tabpanel" aria-labelledby={'stage-' + active}>
+            <StepVisual key={step.label} stage={step.label} />
+            <div className="stage-copy">
+              {steps.map((item, i) => <div key={item.label} aria-hidden={i !== active}>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+                <div className="step-outcome"><FiCheck aria-hidden="true"/>{item.outcome}</div>
+              </div>)}
+              <button className="primary" onClick={book}><FiCalendar aria-hidden="true"/>Book a free 30-min call</button>
+            </div>
+          </div>
         </div>
       </div>
       <div className="commitments">
