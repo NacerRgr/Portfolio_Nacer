@@ -1,3 +1,4 @@
+import { projectCopy } from '../data/portfolio'
 import { useEffect, useRef, useState } from 'react'
 import { FiArrowUpRight, FiCalendar, FiGitBranch, FiPause, FiPlay } from 'react-icons/fi'
 import { SiReact, SiSpringboot, SiDocker, SiNextdotjs, SiSupabase } from 'react-icons/si'
@@ -7,22 +8,16 @@ import approvals from '../assets/projects/docomptia/04-approvals.png'
 import exportsScreen from '../assets/projects/docomptia/06-exports.png'
 import './Work.css'
 
-const projects = [
-  {
-    name: 'Docomptia', label: 'BrainUp · Client project', panel: 'story',
-    title: 'From invoice to accounting export, without retyping.',
-    text: 'BrainUp needed a way to process supplier invoices. I built a workspace that reads each document, flags entries for review and prepares the accounting export.',
-    stack: [[SiReact, 'React'], [SiSpringboot, 'Spring Boot'], [SiDocker, 'Docker']],
-    screens: [[dashboard, 'Invoice dashboard'], [approvals, 'Review and approval'], [exportsScreen, 'Accounting exports']],
-  },
-  {
-    name: 'Atlas Home', label: 'WhatsApp AI · Product demo', panel: 'demo',
-    title: 'Support in three languages, in one WhatsApp chat.',
-    text: 'Shoppers can check stock and track orders in English, French or Arabic. When they ask for a person, the AI pauses and an agent picks up with the full conversation.',
-    stack: [[SiNextdotjs, 'Next.js'], [SiSupabase, 'Supabase'], [FiGitBranch, 'n8n']],
-    screens: [['/work/atlas.png', 'Agent takeover']],
-  },
-] as const
+const stackIcons = { React: SiReact, 'Spring Boot': SiSpringboot, Docker: SiDocker, 'Next.js': SiNextdotjs, Supabase: SiSupabase, n8n: FiGitBranch }
+const galleries = {
+  story: [[dashboard, 'Invoice dashboard'], [approvals, 'Review and approval'], [exportsScreen, 'Accounting exports']],
+  demo: [['/work/atlas.png', 'Agent takeover']],
+} as const
+const projects = projectCopy.map(project => ({
+  ...project,
+  stack: project.stack.map(name => [stackIcons[name], name] as const),
+  screens: galleries[project.panel],
+}))
 
 type Project = typeof projects[number]
 type Open = (panel: Panel) => void

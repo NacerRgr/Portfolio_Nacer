@@ -1,3 +1,4 @@
+import { StudioChat } from './components/StudioChat'
 import { Footer } from './components/Footer'
 import { Faq } from './components/Faq'
 import { Process } from './components/Process'
@@ -39,6 +40,7 @@ export default function App() {
       <Faq open={setPanel} />
     </main>
     <Footer book={book} />
+    <StudioChat open={setPanel} />
     {panel && <ProjectDialog key={panel} panel={panel} open={setPanel} close={() => setPanel(null)} />}
   </>
 }

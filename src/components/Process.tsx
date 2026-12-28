@@ -1,29 +1,7 @@
+import { steps } from '../data/portfolio'
 import { useEffect, useRef, useState } from 'react'
 import { FiCalendar, FiCheck, FiCode, FiMessageCircle, FiFileText } from 'react-icons/fi'
 import './Process.css'
-
-const steps = [
-  {
-    label: 'Discovery', title: 'What’s taking up your time?',
-    text: 'Walk me through your idea or show me where your team gets stuck. We’ll decide what to tackle first and whether I can help.',
-    outcome: 'A free 30-minute call and a clear next step',
-  },
-  {
-    label: 'Planning', title: 'Agree on scope and cost.',
-    text: 'I’ll break the work into milestones and explain what each one costs. You can adjust the priorities before we start.',
-    outcome: 'A written proposal with costs and delivery dates',
-  },
-  {
-    label: 'Development', title: 'Try the product as I build it.',
-    text: 'At each milestone, I’ll show you what works. Your team can try it with a real task and give feedback before I move on.',
-    outcome: 'Working demos and regular progress updates',
-  },
-  {
-    label: 'Launch', title: 'Go live with a handover.',
-    text: 'I’ll deploy the app, test the main workflow and show your team how to run it. We can also agree on ongoing support.',
-    outcome: 'Source code, setup notes and a walkthrough',
-  },
-] as const
 
 function StepVisual({ stage }: { stage: typeof steps[number]['label'] }) {
   return <svg className="step-visual" aria-hidden="true" viewBox="0 0 400 240" fill="currentColor">

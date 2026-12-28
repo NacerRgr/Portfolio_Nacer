@@ -1,3 +1,4 @@
+import { about } from '../data/portfolio'
 import { FiBookOpen, FiCalendar, FiGithub, FiGlobe, FiLinkedin, FiMapPin } from 'react-icons/fi'
 import portrait from '../assets/portrait-natural.jpg'
 import './About.css'
@@ -5,7 +6,7 @@ import './About.css'
 export function About({ book }: { book: () => void }) {
   return <section className="wrap section about" id="about" aria-labelledby="about-title">
     <div className="about-heading">
-      <span className="eyebrow">Nacer Er-Ragragy</span>
+      <span className="eyebrow">{about.name}</span>
       <h2 id="about-title">The engineer behind NStudio.</h2>
     </div>
     <div className="about-portrait">
@@ -14,11 +15,11 @@ export function About({ book }: { book: () => void }) {
     </div>
     <div className="about-copy">
       <p>Hi, I’m Nacer. When you book a call with NStudio, you’ll talk to the same person who’ll write the code, launch your app and support it afterwards.</p>
-      <p>At STMicroelectronics, I worked on frontend development, backend services and CI/CD as a full-stack engineer. At LesFurets, I kept live services running on Google Cloud. Today, I build and maintain BrainUp’s invoice platform.</p>
+      <p>{about.experience}</p>
       <ul className="about-details">
-        <li><FiMapPin aria-hidden="true" />Paris, France</li>
-        <li><FiGlobe aria-hidden="true" />English, French and Arabic</li>
-        <li><FiBookOpen aria-hidden="true" />Double degree in Computer Engineering and Web &amp; Mobile Engineering</li>
+        <li><FiMapPin aria-hidden="true" />{about.location}</li>
+        <li><FiGlobe aria-hidden="true" />{about.languages}</li>
+        <li><FiBookOpen aria-hidden="true" />{about.degree}</li>
       </ul>
       <div className="about-links">
         <button className="primary" onClick={book}><FiCalendar aria-hidden="true" />Let’s talk</button>
