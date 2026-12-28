@@ -66,10 +66,12 @@ small { flex-basis: 100%; color: var(--muted); font-size: 14px }
 .clients p strong { color: var(--blue); font-weight: 650; white-space: nowrap }
 .logo-window {
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  --fade: clamp(24px, 8%, 100px);
+  mask-image: linear-gradient(to right, transparent, #0006 calc(var(--fade) * .4),
+    black var(--fade), black calc(100% - var(--fade)), #0006 calc(100% - var(--fade) * .4), transparent);
 }
 .belt, .belt ul { display: flex; width: max-content; padding: 0 }
-.belt { animation: roll 44s linear infinite }
+.belt { animation: roll 48s linear infinite }
 .belt li { display: flex; align-items: center; justify-content: center; overflow: hidden; width: 248px; height: 88px }
 .team-wordmark {
   color: #414141;
@@ -78,15 +80,21 @@ small { flex-basis: 100%; color: var(--muted); font-size: 14px }
   line-height: 1;
   letter-spacing: -.055em;
   white-space: nowrap;
-  transition: color .2s;
+  transition: color .32s;
 }
 .team-wordmark strong { font-weight: 900; letter-spacing: -.065em; margin-right: .035em }
-.team-wordmark:hover { color: var(--blue) }
-.belt img { height: 72px; width: 178px; object-fit: contain; filter: grayscale(1); transition: filter .2s }
+
+.belt img { height: 72px; width: 178px; object-fit: contain; filter: grayscale(1); transition: filter .35s }
 /* These square files include more whitespace above and below their artwork. */
 .belt img[alt="LesFurets"] { width: 184px; height: 184px }
-.logo-window:is(:hover, :focus-within) .belt { animation-play-state: paused }
-.belt img:hover { filter: none }
+@media (hover: hover) {
+  .belt li:hover img { filter: grayscale(0) }
+  .belt li:hover .team-wordmark { color: var(--blue) }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .belt li { transition: transform .36s cubic-bezier(.2,.7,.25,1) }
+  .belt li:hover { transform: scale(1.045) }
+}
 @keyframes roll { to { transform: translateX(-50%) } }
 
 article .link { margin-top: 14px }
@@ -110,6 +118,7 @@ input, textarea { font: inherit; padding: 10px; display: block; width: 100%; bor
   .clients { padding-block: 24px }
   .clients p { font-size: 18px; margin-bottom: 16px }
   .team-wordmark { font-size: 19px }
+  .belt { animation-duration: 42s }
   .belt li { width: 200px; height: 76px }
   .belt img { width: 154px; height: 64px }
   .belt img[alt="LesFurets"] { width: 162px; height: 162px }
@@ -142,6 +151,7 @@ input, textarea { font: inherit; padding: 10px; display: block; width: 100%; bor
   .intro small { font-size: 13px }
   .clients { padding-block: 18px }
   .clients p { margin-bottom: 10px; font-size: 16px }
+  .belt { animation-duration: 36s }
   .belt li:has(.team-wordmark) { width: 182px }
   .team-wordmark { font-size: 17px }
   .belt li { width: 144px; height: 58px }

@@ -10,10 +10,57 @@ const teams = [
 ] as const
 
 export function CompanyCarousel() {
+  const belt = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const track = belt.current!
+    const viewport = track.parentElement!
+    let frame = 0
+    let pointerOver = false
+
+    // Change the speed of the existing loop without resetting its position.
+    function easeSpeed() {
+      cancelAnimationFrame(frame)
+      const [loop] = track.getAnimations()
+      if (!loop) return
+      const stop = pointerOver || viewport.matches(':focus-visible')
+      const from = loop.playbackRate
+      const target = stop ? 0 : 1
+      const start = performance.now()
+      const duration = stop ? 440 : 700
+
+      function tick(now: number) {
+        const t = Math.max(0, Math.min(1, (now - start) / duration))
+        const eased = t * t * (3 - 2 * t)
+        loop.updatePlaybackRate(from + (target - from) * eased)
+        if (t < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+
+    function enter() { pointerOver = true; easeSpeed() }
+    function leave() { pointerOver = false; easeSpeed() }
+    viewport.addEventListener('pointerenter', enter)
+    viewport.addEventListener('pointerleave', leave)
+    viewport.addEventListener('pointercancel', leave)
+    viewport.addEventListener('focus', easeSpeed)
+    viewport.addEventListener('blur', easeSpeed)
+    track.addEventListener('animationstart', easeSpeed)
+    return () => {
+      cancelAnimationFrame(frame)
+      viewport.removeEventListener('pointerenter', enter)
+      viewport.removeEventListener('pointerleave', leave)
+      viewport.removeEventListener('pointercancel', leave)
+      viewport.removeEventListener('focus', easeSpeed)
+      viewport.removeEventListener('blur', easeSpeed)
+      track.removeEventListener('animationstart', easeSpeed)
+    }
+  }, [])
+
   return <section className="wrap clients" aria-labelledby="clients-title">
     <p id="clients-title">I’ve worked with <strong>{teams.length} teams</strong>, from LesFurets to STMicroelectronics.</p>
     <div className="logo-window" tabIndex={0} role="group" aria-label="Professional experience">
-      <div className="belt">
+      <div ref={belt} className="belt">
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>
           {teams.map(([name, file]) => <li key={name}>
             {file ? <img src={'/brands/' + file} alt={name} /> : (
