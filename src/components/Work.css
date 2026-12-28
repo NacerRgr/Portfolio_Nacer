@@ -87,3 +87,13 @@ dialog.story { width: min(840px, 94%) }
   .work-stack span { gap: 4px }
   .work-stack svg { font-size: 15px }
 }
+.work-preview:not(.preview-demo) .work-screen { touch-action: pan-y pinch-zoom }
+@media (max-width: 600px) {
+  .work-row { gap: 18px; padding-block: 30px }
+  .work-row h3 { font-size: 25px; margin: 8px 0 12px }
+  .work-preview { margin-inline: -2%; padding: 2% 1.5% 0 }
+  .work-action, .work-call button { width: 100%; justify-content: center }
+  .preview-controls div button { width: clamp(32px, 10.5vw, 44px) }
+  .preview-controls > button { width: 40px }
+  .work-call { padding: 20px }
+}

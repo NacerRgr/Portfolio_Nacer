@@ -87,3 +87,21 @@
   .sample-export span { width: 64px }
   .sample-chat { font-size: 13px }
 }
+@media (max-width: 600px) {
+  .services { padding-block: 40px; gap: 20px }
+  .services h2 { margin-bottom: 10px }
+  .situations { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px }
+  .situations button {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px 4px;
+    border-radius: 16px;
+    font-size: 14px;
+  }
+  .situations button svg:last-child { display: none }
+  .service-preview { height: 148px; border-radius: 18px }
+  .services h3 { margin: 18px 0 10px; font-size: 24px }
+  .service-links { display: grid; gap: 3px }
+  .service-links button { justify-content: center; text-align: center }
+}

@@ -96,3 +96,9 @@
   .hero-flow > svg { font-size: 19px }
   .workflow-bar { font-size: clamp(12px, 3.5vw, 14.5px) }
 }
+@media (max-width: 600px) {
+  .hero-flow { width: min(100%, 352px) }
+  .hero-flow > svg { width: 89%; margin-inline: auto }
+  .workflow-bar { padding: 4px; margin-top: 0 }
+  .workflow-bar ol { line-height: 36px }
+}

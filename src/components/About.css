@@ -93,3 +93,8 @@
   .about-links button { width: 100% }
   .about-details { flex-direction: column }
 }
+@media (max-width: 600px) {
+  .about { gap: 18px }
+  .about-portrait { width: min(84%, 290px); padding: min(8%, 29px) }
+  .about-details { margin: 18px 0; gap: 8px 18px }
+}

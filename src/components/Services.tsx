@@ -5,25 +5,25 @@ import './Services.css'
 
 const services = [
   {
-    label: 'I want to launch a product', icon: FiLayers, scene: 'launch',
+    label: 'I want to launch a product', icon: FiLayers, scene: 'launch', short: 'Launch a product',
     title: 'Get your first version into customers’ hands.',
     detail: 'We’ll pick the one thing your customers need most. I’ll build it, put it online and help you test it with real users.',
     link: 'See what I built for BrainUp', panel: 'story',
   },
   {
-    label: 'My app needs fixing or improving', icon: FiCode, scene: 'fix',
+    label: 'My app needs fixing or improving', icon: FiCode, scene: 'fix', short: 'Improve an app',
     title: 'Fix what’s getting in your customers’ way.',
     detail: 'Show me where people get stuck. I’ll trace the issue, make the change and test the release against the parts your team relies on.',
     link: 'Describe the issue', panel: 'brief',
   },
   {
-    label: 'My team repeats the same tasks', icon: FiZap, scene: 'automate',
+    label: 'My team repeats the same tasks', icon: FiZap, scene: 'automate', short: 'Automate tasks',
     title: 'Stop entering the same data twice.',
     detail: 'I’ll connect your tools so information moves between them automatically. For BrainUp, that meant turning invoices into accounting exports.',
     link: 'See the invoice workflow', panel: 'story',
   },
   {
-    label: 'We answer the same questions every day', icon: FiMessageCircle, scene: 'support',
+    label: 'We answer the same questions every day', icon: FiMessageCircle, scene: 'support', short: 'AI support',
     title: 'Give customers faster answers on WhatsApp.',
     detail: 'An AI assistant checks your catalog and order data to answer routine questions. Your team can take over the same chat whenever needed.',
     link: 'Watch the Atlas Home demo', panel: 'demo',
@@ -59,9 +59,9 @@ export function Services({ open }: { open: (panel: Panel) => void }) {
       <h2 id="needs">What’s holding your business back?</h2>
       <p>Choose your situation to see how I can help.</p>
       <div className="situations">
-        {services.map(({ label, icon: Icon }, index) =>
+        {services.map(({ label, short, icon: Icon }, index) =>
           <button key={label} aria-pressed={index === selected} aria-controls="solution" onClick={() => select(index)}>
-            <Icon aria-hidden="true" />{label}<FiArrowRight aria-hidden="true" />
+            <Icon aria-hidden="true" /><span className="wide-label">{label}</span><span className="short-label">{short}</span><FiArrowRight aria-hidden="true" />
           </button>)}
       </div>
     </div>

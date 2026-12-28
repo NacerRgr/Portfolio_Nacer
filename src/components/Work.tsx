@@ -28,6 +28,8 @@ type Project = typeof projects[number]
 type Open = (panel: Panel) => void
 
 function Preview({ project, open }: { project: Project, open: Open }) {
+  const swipeStart = useRef<number | null>(null)
+  const swiped = useRef(false)
   const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [visible, setVisible] = useState(false)
@@ -59,7 +61,24 @@ function Preview({ project, open }: { project: Project, open: Open }) {
   }, [visible, paused, screens])
 
   return <div ref={frame} className={'work-preview preview-' + panel}>
-    <button className="work-screen" aria-label={'Open ' + name} onClick={() => open(panel)}>
+    <button className="work-screen" aria-label={'Open ' + name}
+      onPointerDown={event => {
+        swiped.current = false
+        swipeStart.current = event.pointerType === 'touch' && screens.length > 1 ? event.clientX : null
+      }}
+      onPointerCancel={() => { swipeStart.current = null }}
+      onPointerUp={event => {
+        if (swipeStart.current === null) return
+        const delta = event.clientX - swipeStart.current
+        swipeStart.current = null
+        if (Math.abs(delta) < 40) return
+        swiped.current = true
+        pause(true)
+        select(i => (i + (delta < 0 ? 1 : -1) + screens.length) % screens.length)
+      }}
+      onClick={event => {
+        if (!swiped.current || event.detail === 0) open(panel)
+      }}>
       <span className="window-title">
         <i />
         {panel === 'story' ? (

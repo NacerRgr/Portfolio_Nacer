@@ -102,10 +102,6 @@ input, textarea { font: inherit; padding: 10px; display: block; width: 100%; bor
   .belt img[alt="LesFurets"] { width: 162px; height: 162px }
   .primary { padding-inline: 14px }
 }
-@media (max-width: 480px) {
-  .intro .actions { display: grid; gap: 6px; margin-top: 24px; text-align: center }
-  .intro small { grid-row: 2; font-size: 13px }
-}
 @media (max-width: 359px) {
   .primary, .actions { font-size: 14px }
 }
@@ -115,4 +111,29 @@ input, textarea { font: inherit; padding: 10px; display: block; width: 100%; bor
   .belt { animation: none }
   .belt ul[aria-hidden=true] { display: none }
   .logo-window { overflow-x: auto; mask-image: none }
+}
+.short-label { display: none }
+@media (max-width: 600px) {
+  :root { scroll-padding-top: 78px }
+  .wide-label { display: none }
+  .short-label { display: inline }
+  .section { padding-block: 40px }
+  h2, h3 { text-wrap: balance }
+  .wrap.intro { text-align: center; padding-block: 32px 22px; gap: 18px }
+  .intro > div { width: 100% }
+  .intro h1 { font-size: min(8.8vw, 46px); line-height: 1.08; margin: 15px 0 }
+  .intro p { text-wrap: pretty; margin-inline: auto; max-width: 38ch }
+  .intro .actions { justify-content: center; gap: 9px; margin-top: 20px }
+  .intro .actions a, .intro .primary { padding-inline: clamp(12px, 4vw, 22px); font-size: 14px; gap: 7px }
+  .intro .actions a { border: 1px solid var(--line) }
+  .intro small { font-size: 13px }
+  .clients { padding-block: 18px }
+  .clients p { margin-bottom: 10px; font-size: 14px }
+  .belt li { width: 144px; height: 58px }
+  .belt img { width: 114px; height: 47px }
+  .belt img[alt="LesFurets"] { width: 118px; height: 118px }
+  .dialogHead h2 { font-size: 22px; overflow-wrap: anywhere }
+  .dialogHead { gap: 8px }
+  .dialogHead button { font-size: 14px }
+  dialog .primary { border-radius: 999px; width: 100% }
 }

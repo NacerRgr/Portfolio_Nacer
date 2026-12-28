@@ -86,3 +86,9 @@
   .step-track button { letter-spacing: -.035em }
   .stage-panel button { width: 100%; font-size: 14px }
 }
+@media (max-width: 600px) {
+  .stage-panel { gap: 8px; padding: 12px 18px 20px }
+  .step-visual { max-width: 232px }
+  .stage-panel button { width: 100% }
+  .commitments { margin-top: 22px; gap: 8px }
+}
