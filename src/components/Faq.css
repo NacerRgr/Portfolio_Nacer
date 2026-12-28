@@ -11,7 +11,17 @@
 .faq-actions { flex-wrap: wrap; gap: 6px 22px; margin-top: 24px }
 .faq-actions .primary { border-radius: 999px }
 .faq-list { border-top: 1px solid var(--line) }
-.faq-item { border-bottom: 1px solid var(--line) }
+.faq-item { position: relative; border-bottom: 1px solid var(--line) }
+.faq-item::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: #8da7fa;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.faq-item[data-open=true]::after { transform: scaleX(1) }
 .faq-item h3 { font-size: clamp(17px, 1.55vw, 21px) }
 .faq-item button {
   display: flex;
@@ -27,7 +37,9 @@
   scroll-margin-top: 12px;
 }
 .faq-item button:hover, .faq-item button[aria-expanded=true] { color: var(--blue) }
-.faq-item button span { display: grid; place-items: center; flex: none; width: 24px; height: 24px }
+.faq-item button span { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--soft) }
+.faq-item button:is(:hover, :focus-visible) span { background: #e8eeff }
+.faq-item button[aria-expanded=true] span { color: white; background: var(--blue) }
 .faq-item button span::before, .faq-item button span::after {
   content: '';
   grid-area: 1 / 1;
@@ -39,11 +51,18 @@
 .faq-item button[aria-expanded=false] span::after { transform: rotate(90deg) }
 .faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0 }
 .faq-answer[aria-hidden=false] { grid-template-rows: 1fr; opacity: 1 }
-.faq-answer > div { overflow: hidden }
+.faq-answer > div { min-height: 0; overflow: hidden }
 .faq-answer p { padding: 0 36px 24px 0; font-size: 17px; max-width: 66ch }
 @media (prefers-reduced-motion: no-preference) {
-  .faq-answer { transition: grid-template-rows .28s ease, opacity .22s ease }
-  .faq-item button span::after { transition: transform .28s ease }
+  .faq-list { --unfold: .4s cubic-bezier(.25,.85,.25,1) }
+  .faq-answer { transition: grid-template-rows var(--unfold), opacity .16s ease }
+  .faq-answer[aria-hidden=false] { transition-delay: 0s, .07s }
+  .faq-answer p { transition: transform var(--unfold) }
+  .faq-answer[aria-hidden=true] p { transform: translateY(-7px) }
+  .faq-item button, .faq-item button span { transition: color .22s, background-color .22s }
+  .faq-item button span::after, .faq-item::after { transition: transform var(--unfold) }
+  .faq-actions .link svg { transition: transform .25s }
+  .faq-actions .link:hover svg { transform: translate(2px,-2px) }
 }
 @media (max-width: 900px) {
   .faq { grid-template-columns: 1fr; gap: 30px }

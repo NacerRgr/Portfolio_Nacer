@@ -50,7 +50,7 @@
 .contact-details button:hover, #contact a:hover { color: #b5caff }
 .contact-details [role=status] { position: absolute; top: 100%; color: #b5caff; font-size: 14px }
 #contact form { color-scheme: dark }
-#contact label { font-size: 15px; font-weight: 500; margin-bottom: 18px }
+#contact label { font-size: 15px }
 #contact input, #contact textarea {
   margin-top: 8px;
   padding: 14px 16px;

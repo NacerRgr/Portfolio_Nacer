@@ -20,9 +20,17 @@ export function Faq({ open }: { open: (panel: Panel) => void }) {
     <div className="faq-list">
       {questions.map(([question, answer], i) => {
         const expanded = active === i
-        return <div key={question} className="faq-item">
+        return <div key={question} className="faq-item" data-open={expanded}>
           <h3>
-            <button aria-expanded={expanded} aria-controls={'answer-' + i}
+            <button id={'question-' + i} aria-expanded={expanded} aria-controls={'answer-' + i}
+              onKeyDown={event => {
+                const count = questions.length
+                const targets = { ArrowDown: (i + 1) % count, ArrowUp: (i + count - 1) % count, Home: 0, End: count - 1 }
+                const next = targets[event.key as keyof typeof targets]
+                if (typeof next !== 'number') return
+                event.preventDefault()
+                document.getElementById('question-' + next)?.focus()
+              }}
               onClick={() => setActive(expanded ? null : i)}>
               {question}<span aria-hidden="true" />
             </button>
