@@ -71,7 +71,6 @@ small { flex-basis: 100%; color: var(--muted); font-size: 14px }
 .belt { animation: roll 44s linear infinite }
 .belt li { display: flex; align-items: center; justify-content: center; overflow: hidden; width: 248px; height: 88px }
 .belt .team-experience { text-align: center; font-size: 19px; font-weight: 650; letter-spacing: -.03em }
-.team-experience small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; letter-spacing: normal }
 .belt img { height: 72px; width: 178px; object-fit: contain; filter: grayscale(1); transition: filter .2s }
 /* These square files include more whitespace above and below their artwork. */
 .belt img[alt="LesFurets"] { width: 184px; height: 184px }

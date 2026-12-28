@@ -17,7 +17,7 @@ export function CompanyCarousel() {
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>
           {teams.map(([name, file]) => <li key={name}>
             {file ? <img src={'/brands/' + file} alt={name} /> : (
-              <span className="team-experience">{name}<small>Software engineering internship</small></span>
+              <span className="team-experience">{name}</span>
             )}
           </li>)}
         </ul>)}
