@@ -11,7 +11,7 @@ const teams = [
 
 export function CompanyCarousel() {
   return <section className="wrap clients" aria-labelledby="clients-title">
-    <p id="clients-title">I’ve worked with <strong>{teams.length} teams</strong>, from BrainUp to STMicroelectronics.</p>
+    <p id="clients-title">I’ve worked with <strong>{teams.length} teams</strong>, from LesFurets to STMicroelectronics.</p>
     <div className="logo-window" tabIndex={0} role="group" aria-label="Professional experience">
       <div className="belt">
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>
