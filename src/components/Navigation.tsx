@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiCalendar, FiMenu, FiX } from 'react-icons/fi'
+import { FiCalendar, FiMenu, FiX, FiGrid, FiBriefcase, FiLayers, FiUser, FiHelpCircle, FiMail, FiChevronRight } from 'react-icons/fi'
 import './Navigation.css'
 
-const sections = ['services', 'work', 'process', 'about', 'faq', 'contact']
+const sections = [
+  { id: 'services', label: 'Services', icon: FiGrid },
+  { id: 'work', label: 'Work', icon: FiBriefcase },
+  { id: 'process', label: 'Process', icon: FiLayers },
+  { id: 'about', label: 'About', icon: FiUser },
+  { id: 'faq', label: 'FAQ', icon: FiHelpCircle },
+  { id: 'contact', label: 'Contact', icon: FiMail },
+]
 
 export function Navigation({ book }: { book: () => void }) {
   const [expanded, setExpanded] = useState(false)
@@ -14,7 +21,7 @@ export function Navigation({ book }: { book: () => void }) {
     const desktop = matchMedia('(min-width: 981px)')
     const collapse = () => setExpanded(false)
     desktop.addEventListener('change', collapse)
-    const targets = sections.map(id => document.getElementById(id)!)
+    const targets = sections.map(({ id }) => document.getElementById(id)!)
     function update() {
       const current = targets.find(target => {
         const { top, bottom } = target.getBoundingClientRect()
@@ -36,17 +43,22 @@ export function Navigation({ book }: { book: () => void }) {
   useEffect(() => {
     if (!expanded) return
     function dismiss(event: Event) {
-      if (!header.current?.contains(event.target as Node)) setExpanded(false)
+      if (header.current && !event.composedPath().includes(header.current)) setExpanded(false)
     }
-    document.addEventListener('pointerdown', dismiss)
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('click', dismiss)
     document.addEventListener('focusin', dismiss)
     return () => {
-      document.removeEventListener('pointerdown', dismiss)
+      document.body.style.overflow = previous
+      document.removeEventListener('click', dismiss)
       document.removeEventListener('focusin', dismiss)
     }
   }, [expanded])
 
-  return <header className="masthead floating-pill" data-section={active} ref={header} onKeyDown={event => {
+  return <>
+    {expanded && <div className="menu-shade" aria-hidden="true" />}
+    <header className="masthead floating-pill" data-section={active} ref={header} onKeyDown={event => {
     if (event.key === 'Escape' && expanded) {
       setExpanded(false)
       toggle.current?.focus()
@@ -61,15 +73,16 @@ export function Navigation({ book }: { book: () => void }) {
         {expanded ? <FiX /> : <FiMenu />}
       </button>
       <nav id="sections" aria-label="Main" className={expanded ? 'expanded' : ''}>
-        {sections.map(id => <a key={id} href={'#' + id}
+        {sections.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
           aria-current={active === id ? 'location' : undefined}
           onClick={() => setExpanded(false)}>
-          {id === 'faq' ? 'FAQ' : id[0].toUpperCase() + id.slice(1)}
+          <Icon aria-hidden="true" />{label}<FiChevronRight aria-hidden="true" />
         </a>)}
       </nav>
       <button className="primary" onClick={() => { setExpanded(false); book() }}>
-        <FiCalendar aria-hidden="true" />Book a free call
+        <FiCalendar aria-hidden="true" /><span>Book a <span className="nav-free">free </span>call</span>
       </button>
     </div>
   </header>
+  </>
 }
