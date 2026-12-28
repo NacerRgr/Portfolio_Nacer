@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { about } from '../data/portfolio'
 import { FiBookOpen, FiCalendar, FiGithub, FiGlobe, FiLinkedin, FiMapPin } from 'react-icons/fi'
-import portrait from '../assets/portrait-natural.jpg'
+import { SiWhatsapp, SiN8N, SiSupabase } from 'react-icons/si'
+import portrait from '../assets/portrait-blue.png?w=900&quality=88&format=webp'
 import './About.css'
 
 function Portrait() {
@@ -37,9 +38,15 @@ function Portrait() {
           <i key={i} style={{ transitionDelay: 160 + distance * 95 + (corner === 'bottom' ? 100 : 0) + 'ms' }} />)}
       </div>)}
     <div className="portrait-frame">
-      <img loading="lazy" src={portrait} width="1254" height="1254" alt="Nacer Er-Ragragy" />
+      <img loading="lazy" src={portrait} width="900" height="900" alt="Nacer Er-Ragragy" />
     </div>
-    <span className="floating-pill">Available for new projects</span>
+    <div className="floating-pill portrait-flow" role="img" aria-label="Atlas Home order tracking with WhatsApp, n8n and Supabase">
+      <span><SiWhatsapp />WhatsApp</span>
+      <i />
+      <span><SiN8N />n8n</span>
+      <i />
+      <span><SiSupabase />Supabase</span>
+    </div>
   </div>
 }
 
@@ -51,8 +58,9 @@ export function About({ book }: { book: () => void }) {
     </div>
     <Portrait />
     <div className="about-copy">
-      <p>Hi, I’m Nacer. When you book a call with NStudio, you’ll talk to the same person who’ll write the code, launch your app and support it afterwards.</p>
+      <p>Hi, I’m Nacer, a software engineer based in Paris. I help businesses build web applications, automate repetitive work and get their products into production.</p>
       <p>{about.experience}</p>
+      <p>When you work with me, you deal directly with the engineer responsible for your project, from our first conversation to deployment and beyond.</p>
       <ul className="about-details">
         <li><FiMapPin aria-hidden="true" />{about.location}</li>
         <li><FiGlobe aria-hidden="true" />{about.languages}</li>

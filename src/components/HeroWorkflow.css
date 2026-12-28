@@ -7,39 +7,20 @@
 .hero-flow > svg { display: block; width: 100%; fill: var(--ink) }
 
 .workflow-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-  max-width: 430px;
-  margin: 8px auto 0;
-  font-size: clamp(12px, 1.23vw, 14.5px);
-  font-weight: 500;
-  color: #4a4a55;
-}
-.workflow-bar ol {
   list-style: none;
-  padding: 0;
-  position: relative;
-  flex: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 87%;
+  padding: 0;
+  margin: 6px auto 0;
+  color: var(--muted);
+  font-size: clamp(12px, 1.1vw, 14px);
   text-align: center;
-  line-height: 42px;
 }
-.workflow-bar ol::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 25%;
-  border-radius: 999px;
-  background: #e6edff;
-  transform: translateX(300%);
-}
-.workflow-bar li { position: relative }
-.workflow-bar li:last-child { color: var(--blue) }
+.workflow-bar button { display: none }
+.workflow-bar span { display: block; padding-top: 9px; border-top: 2px solid #dfe4ef }
+.workflow-bar li:last-child span { color: var(--blue); border-color: currentColor }
 
 .hf-paper { filter: drop-shadow(0 6px 9px rgb(22 57 138 / 10%)) }
 .hf-sketch, .hf-action, .hf-pointer, .hf-invoice, .hf-scan, .hf-caption { opacity: 0 }
@@ -65,18 +46,37 @@
   .hf-step-1 { animation: hf-build var(--cycle) }
   .hf-step-2 { animation: hf-launch var(--cycle) }
   .hf-step-3 { animation: hf-impact var(--cycle) }
-  .workflow-bar li:last-child { color: inherit }
-  .workflow-bar ol::before { animation: hf-stage var(--cycle) }
+  .workflow-bar span { display: none }
+  .workflow-bar button {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding: 4px 0 0;
+    font-weight: 550;
+  }
+  .workflow-bar button:hover, .workflow-bar button:focus-visible { color: var(--blue) }
+  .workflow-bar button::before, .workflow-bar button::after {
+    content: '';
+    position: absolute;
+    inset: 5px 0 auto;
+    height: 2px;
+    background: #dfe4ef;
+  }
+  .workflow-bar button::after {
+    background: var(--blue);
+    transform-origin: left;
+    animation: var(--cycle);
+    animation-timing-function: linear;
+  }
+  .workflow-bar li:nth-child(1) button::after { animation-name: hf-track-1 }
+  .workflow-bar li:nth-child(2) button::after { animation-name: hf-track-2 }
+  .workflow-bar li:nth-child(3) button::after { animation-name: hf-track-3 }
+  .workflow-bar li:nth-child(4) button::after { animation-name: hf-track-4 }
 }
-@keyframes hf-stage {
-  0%, 19%, 100% { transform: translateX(0) }
-  24%, 40% { transform: translateX(100%) }
-  45%, 67% { transform: translateX(200%) }
-  72%, 95% { transform: translateX(300%) }
-  95%, 100% { opacity: 1 }
-  97.4% { transform: translateX(300%); opacity: 0 }
-  97.6% { transform: translateX(0); opacity: 0 }
-}
+@keyframes hf-track-1 { 0% { transform: scaleX(0) } 22%, 100% { transform: scaleX(1) } }
+@keyframes hf-track-2 { 0%, 22% { transform: scaleX(0) } 44%, 100% { transform: scaleX(1) } }
+@keyframes hf-track-3 { 0%, 44% { transform: scaleX(0) } 71%, 100% { transform: scaleX(1) } }
+@keyframes hf-track-4 { 0%, 71% { transform: scaleX(0) } 100% { transform: scaleX(1) } }
 @keyframes hf-idea { 0%, 18%, 100% { opacity: 1 } 21%, 97% { opacity: 0 } }
 @keyframes hf-build { 0%, 21%, 43%, 100% { opacity: 0 } 24%, 40% { opacity: 1 } }
 @keyframes hf-launch { 0%, 43%, 70%, 100% { opacity: 0 } 46%, 67% { opacity: 1 } }
@@ -125,6 +125,5 @@
 @media (max-width: 600px) {
   .hero-flow { width: min(100%, 352px) }
 
-  .workflow-bar { padding: 4px; margin-top: 0 }
-  .workflow-bar ol { line-height: 36px }
+  .workflow-bar { margin-top: 0 }
 }

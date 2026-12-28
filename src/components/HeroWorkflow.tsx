@@ -1,6 +1,20 @@
 import './HeroWorkflow.css'
 
-const stages = ['Idea', 'Build', 'Launch', 'Impact']
+const stages = [
+  { label: 'Idea', start: 0, caption: 'Can we skip the data entry?' },
+  { label: 'Build', start: 22, caption: 'Start with a supplier invoice.' },
+  { label: 'Launch', start: 44, caption: 'One click fills in the details.' },
+  { label: 'Impact', start: 71, caption: 'See how many invoices went through.' },
+]
+
+// Seek the existing CSS animations together, keeping the loop in sync.
+function jumpToStage(button: HTMLButtonElement, start: number) {
+  const figure = button.closest('figure')!
+  for (const animation of figure.getAnimations({ subtree: true })) {
+    const duration = animation.effect?.getTiming().duration
+    if (typeof duration === 'number') animation.currentTime = duration * (start + 2) / 100
+  }
+}
 const fields = [['Supplier', 'Cedar Co.'], ['Invoice', '#1042'], ['Total', '€840.00']]
 const week = [4, 9, 8, 15, 24]
 
@@ -87,11 +101,16 @@ export function HeroWorkflow() {
         <Results />
         <path className="hf-pointer" d="M392 54l5 26 6-7 6 11 6-3-7-11 10-1Z" stroke="white" strokeWidth="2" strokeLinejoin="round" />
       </g>
-      {['Can we skip the data entry?', 'Build the import tool.', 'One click fills in the details.', 'Track the work as it happens.'].map((caption, i) =>
+      {stages.map(({ caption }, i) =>
         <text key={caption} className={`hf-caption hf-step-${i}`} x="240" y="294" textAnchor="middle" fontSize="20" fontWeight="600" letterSpacing="-.6">{caption}</text>)}
     </svg>
-    <div className="workflow-bar floating-pill">
-      <ol aria-label="Project stages">{stages.map(label => <li key={label}>{label}</li>)}</ol>
-    </div>
+    <ol className="workflow-bar" aria-label="Invoice demo stages">
+      {stages.map(({ label, start }) => <li key={label}>
+        <button type="button" onClick={event => jumpToStage(event.currentTarget, start)}>
+          {label}
+        </button>
+        <span>{label}</span>
+      </li>)}
+    </ol>
   </figure>
 }

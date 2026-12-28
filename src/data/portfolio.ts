@@ -78,7 +78,7 @@ export const projectCopy = [
 
 export const about = {
   name: 'Nacer Er-Ragragy',
-  experience: 'At STMicroelectronics, I worked on frontend development, backend services and CI/CD as a full-stack engineer. At LesFurets, I kept live services running on Google Cloud. Today, I build and maintain BrainUp’s invoice platform.',
+  experience: 'My experience spans full-stack development at STMicroelectronics, cloud infrastructure at LesFurets and building a production invoicing platform for BrainUp.',
   location: 'Paris, France',
   languages: 'English, French and Arabic',
   degree: 'Double degree in Computer Engineering and Web & Mobile Engineering',
