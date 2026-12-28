@@ -1,6 +1,6 @@
 import { projectCopy } from '../data/portfolio'
 import { useEffect, useRef, useState } from 'react'
-import { FiArrowUpRight, FiCalendar, FiGitBranch, FiPause, FiPlay, FiMaximize2, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
+import { FiArrowUpRight, FiCalendar, FiGitBranch, FiPause, FiPlay } from 'react-icons/fi'
 import { SiReact, SiSpringboot, SiDocker, SiNextdotjs, SiSupabase } from 'react-icons/si'
 import type { Panel } from './Consulting'
 import dashboard from '../assets/projects/docomptia/01-dashboard.png'
@@ -9,15 +9,14 @@ import exportsScreen from '../assets/projects/docomptia/06-exports.png'
 import './Work.css'
 
 const stackIcons = { React: SiReact, 'Spring Boot': SiSpringboot, Docker: SiDocker, 'Next.js': SiNextdotjs, Supabase: SiSupabase, n8n: FiGitBranch }
-const slides = [dashboard, approvals, exportsScreen]
-const chapters = {
-  story: ['Dashboard', 'Approvals', 'Exports'],
-  demo: ['Handoff', 'Orders', 'Analytics'],
-}
-const chapterSeconds = 6
+const galleries = {
+  story: [[dashboard, 'Invoice dashboard'], [approvals, 'Review and approval'], [exportsScreen, 'Accounting exports']],
+  demo: [['/work/atlas.png', 'Agent takeover']],
+} as const
 const projects = projectCopy.map(project => ({
   ...project,
   stack: project.stack.map(name => [stackIcons[name], name] as const),
+  screens: galleries[project.panel],
 }))
 
 type Project = typeof projects[number]
@@ -28,25 +27,10 @@ function Preview({ project, open }: { project: Project, open: Open }) {
   const swiped = useRef(false)
   const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const zoom = useRef<HTMLDialogElement>(null)
   const [visible, setVisible] = useState(false)
   const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [index, select] = useState(0)
-  const { name, panel } = project
-  const labels = chapters[panel]
-  const playing = visible && !paused
-
-  function visit(next: number) {
-    const target = (next + labels.length) % labels.length
-    select(target)
-    if (video.current) {
-      const player = video.current
-      if (player.networkState === player.NETWORK_EMPTY) player.load()
-      player.currentTime = target * chapterSeconds
-    } else {
-      pause(true)
-    }
-  }
+  const { screens, name, panel } = project
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= .35), { threshold: .35 })
@@ -62,31 +46,20 @@ function Preview({ project, open }: { project: Project, open: Open }) {
 
   useEffect(() => {
     const player = video.current
-    if (!playing || !player) return
-    player.play().catch(error => { if (error.name !== 'AbortError') pause(true) })
-    return () => player.pause()
-  }, [playing])
+    if (!visible || paused) return
+    if (player) {
+      player.play().catch(error => { if (error.name !== 'AbortError') pause(true) })
+      return () => player.pause()
+    }
+    const timer = window.setInterval(() => select(i => (i + 1) % screens.length), 3600)
+    return () => window.clearInterval(timer)
+  }, [visible, paused, screens])
 
-  return <div ref={frame} className={'work-preview preview-' + panel}
-    onKeyDown={event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-      event.preventDefault()
-      visit(index + (event.key === 'ArrowRight' ? 1 : -1))
-    }}>
-    <button className="work-screen" aria-label={panel === 'story' ? 'Enlarge Docomptia ' + labels[index] : 'Watch full Atlas Home demo'}
-      aria-haspopup="dialog"
-      onPointerMove={event => {
-        if (event.pointerType !== 'mouse') return
-        const screen = event.currentTarget
-        const box = screen.getBoundingClientRect()
-        const x = (event.clientX - box.left) / box.width - .5
-        const y = (event.clientY - box.top) / box.height - .5
-        screen.style.setProperty('--tilt-x', -y * 4 + 'deg')
-        screen.style.setProperty('--tilt-y', x * 5 + 'deg')
-      }}
+  return <div ref={frame} className={'work-preview preview-' + panel}>
+    <button className="work-screen" aria-label={'Open ' + name}
       onPointerDown={event => {
         swiped.current = false
-        swipeStart.current = event.pointerType === 'touch' ? event.clientX : null
+        swipeStart.current = event.pointerType === 'touch' && screens.length > 1 ? event.clientX : null
       }}
       onPointerCancel={() => { swipeStart.current = null }}
       onPointerUp={event => {
@@ -95,13 +68,11 @@ function Preview({ project, open }: { project: Project, open: Open }) {
         swipeStart.current = null
         if (Math.abs(delta) < 40) return
         swiped.current = true
-        visit(index + (delta < 0 ? 1 : -1))
+        pause(true)
+        select(i => (i + (delta < 0 ? 1 : -1) + screens.length) % screens.length)
       }}
       onClick={event => {
-        if (swiped.current && event.detail !== 0) return
-        pause(true)
-        if (panel === 'story') zoom.current?.showModal()
-        else open(panel)
+        if (!swiped.current || event.detail === 0) open(panel)
       }}>
       <span className="window-title">
         <i />
@@ -113,43 +84,22 @@ function Preview({ project, open }: { project: Project, open: Open }) {
             {name}
           </span>
         )}
-        {panel === 'story' ? <FiMaximize2 aria-hidden="true" /> : <FiArrowUpRight aria-hidden="true" />}
+        <FiArrowUpRight aria-hidden="true" />
       </span>
       <span className="screen-stack">
         {panel === 'demo'
-          ? <video ref={video} muted loop playsInline preload="none" poster="/work/atlas.png" src="/work/atlas-preview.mp4"
-              onTimeUpdate={({ currentTarget }) => {
-                const time = currentTarget.currentTime
-                select(Math.min(labels.length - 1, Math.floor(time / chapterSeconds)))
-                frame.current?.style.setProperty('--played', String(time % chapterSeconds / chapterSeconds))
-              }} />
-          : slides.map((src, i) => <img key={src} src={src} alt={labels[i]} loading="lazy" aria-hidden={i !== index} />)}
+          ? <video ref={video} muted loop playsInline preload="none" poster={screens[0][0]} src="/work/atlas-preview.mp4" />
+          : screens.map(([src, alt], i) => <img key={src} src={src} alt={alt} loading="lazy" aria-hidden={i !== index} />)}
       </span>
     </button>
-    <div className="preview-controls" role="group" aria-label={name + ' preview controls'}>
+    <div className="preview-controls">
       <button aria-label={(paused ? 'Play ' : 'Pause ') + name + ' preview'} onClick={() => pause(!paused)}>
         {paused ? <FiPlay /> : <FiPause />}
       </button>
-      {labels.map((label, i) =>
-        <button key={label} aria-pressed={i === index} onClick={() => visit(i)}>
-          {label}
-          {i === index && <span className="chapter-progress" aria-hidden="true"
-            style={{ animationPlayState: playing ? 'running' : 'paused' }}
-            onAnimationEnd={() => select((i + 1) % labels.length)} />}
-        </button>)}
+      {screens[index][1]}
+      {screens.length > 1 && <div>{screens.map(([src, label], i) =>
+        <button key={src} aria-label={label} aria-pressed={i === index} onClick={() => { select(i); pause(true) }} />)}</div>}
     </div>
-    {panel === 'story' && <dialog ref={zoom} className="work-zoom" aria-label="Docomptia screenshots"
-      onClick={event => { if (event.target === event.currentTarget) zoom.current?.close() }}>
-      <div>
-        <div className="zoom-controls">
-          <button aria-label="Previous screenshot" onClick={() => visit(index - 1)}><FiChevronLeft /></button>
-          <button aria-label="Next screenshot" onClick={() => visit(index + 1)}><FiChevronRight /></button>
-          <strong aria-live="polite">{labels[index]} · {index + 1}/{labels.length}</strong>
-          <button aria-label="Close screenshots" onClick={() => zoom.current?.close()}><FiX /></button>
-        </div>
-        <img src={slides[index]} alt={'Docomptia ' + labels[index]} />
-      </div>
-    </dialog>}
   </div>
 }
 
