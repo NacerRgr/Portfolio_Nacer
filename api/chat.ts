@@ -20,17 +20,22 @@ ${knowledge}`
 const gateway = 'https://ai-gateway.vercel.sh/v1'
 const model = 'nvidia/nemotron-3.5-lightning-free'
 let freeUntil = 0
+class ChatError extends Error {}
 
 async function freeToken() {
   if (Date.now() >= freeUntil) {
     const response = await fetch(gateway + '/models', { signal: AbortSignal.timeout(6000) })
-    if (!response.ok) throw new Error('Catalog unavailable')
+    if (!response.ok) throw new ChatError('Catalog unavailable')
     const { data } = await response.json() as { data: { id: string, pricing?: { input: string, output: string } }[] }
     const price = data.find(item => item.id === model)?.pricing
-    if (String(price?.input) !== '0' || String(price?.output) !== '0') throw new Error('Free model unavailable')
+    if (String(price?.input) !== '0' || String(price?.output) !== '0') throw new ChatError('Free model unavailable')
     freeUntil = Date.now() + 60_000
   }
-  return getVercelOidcToken()
+  try {
+    return await getVercelOidcToken()
+  } catch {
+    throw new ChatError('Missing deployment identity')
+  }
 }
 
 type Turn = { question: string, answer: string }
@@ -55,11 +60,15 @@ async function generate(question: string, history: Turn[], local: boolean) {
     method: 'POST', headers, signal: AbortSignal.timeout(30000),
     body: JSON.stringify({ ...options, messages, stream: false }),
   })
-  if (!response.ok) throw new Error('Model status ' + response.status)
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { error?: { type?: string, code?: string } } | null
+    const code = body?.error?.code ?? body?.error?.type ?? ''
+    throw new ChatError('Model status ' + response.status + ' ' + (/^[a-z_]{1,60}$/i.test(code) ? code : ''))
+  }
   type Message = { content?: string }
   const result = await response.json() as { message?: Message, choices?: { message?: Message }[] }
   const text = local ? JSON.parse(result.message?.content ?? '{}').answer : result.choices?.[0]?.message?.content
-  if (!validText(text, 1600)) throw new Error('Invalid model response')
+  if (!validText(text, 1600)) throw new ChatError('Invalid model response')
   return text.trim()
 }
 
@@ -79,7 +88,9 @@ function allow(ip: string) {
 
 export async function chat(req: IncomingMessage & { body?: unknown }, res: ServerResponse, local: boolean) {
   function send(status: number, text?: string) {
-    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.statusCode = status
+    res.setHeader('Content-Type', 'application/json')
+    res.setHeader('Cache-Control', 'no-store')
     res.end(JSON.stringify({ text }))
   }
   if (req.method !== 'POST') return send(405)
@@ -108,7 +119,7 @@ export async function chat(req: IncomingMessage & { body?: unknown }, res: Serve
   try {
     send(200, await generate(question, history, local))
   } catch (error) {
-    console.warn('Chat unavailable', error instanceof Error ? error.name : 'Error')
+    console.warn('Chat unavailable', error instanceof ChatError ? error.message : 'Request failed')
     send(503)
   }
 }
