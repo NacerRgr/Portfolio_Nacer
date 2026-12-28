@@ -1,6 +1,6 @@
 {
-  "name": "Mohamed Nacer Er-Ragragy | SaaS Developer & AI Automation Engineer",
-  "short_name": "Nacer Er-Ragragy",
+  "name": "NStudio | Custom Software & AI Automation",
+  "short_name": "NStudio",
   "icons": [
     {
       "src": "/apple-touch-icon.png",
@@ -20,7 +20,7 @@
       "purpose": "any maskable"
     }
   ],
-  "theme_color": "#faf5ea",
-  "background_color": "#faf5ea",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "display": "browser"
 }

@@ -1,0 +1,92 @@
+#work-title { margin: 12px 0 0 }
+.work-row {
+  display: grid;
+  grid-template-columns: 36% 59%;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: clamp(42px, 5vw, 72px);
+}
+.work-row + .work-row { border-top: 1px solid var(--line) }
+.work-row:nth-of-type(even) { grid-template-columns: 59% 36% }
+.work-row:nth-of-type(even) .work-preview { order: -1 }
+.work-row h3 { font-size: clamp(28px, 2.7vw, 40px); margin: 16px 0; text-wrap: balance }
+.work-stack, .work-stack span, .work-action, .work-call, .work-call button, .preview-controls, .preview-controls div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.work-stack { margin: 22px 0; gap: 10px 20px; flex-wrap: wrap; font-size: 14px; color: var(--muted) }
+.work-stack svg { font-size: 18px }
+.work-action, .work-call button { border-radius: 999px; padding: 0 20px; min-height: 48px; font-size: 15px }
+.work-action { background: var(--ink); color: white }
+.work-action:hover { background: var(--blue) }
+.work-preview {
+  --tint: #ddf5ee;
+  background: linear-gradient(125deg, #ffffff60, transparent), var(--tint);
+  border-radius: 24px;
+  padding: 3% 2.5% .6%;
+  min-width: 0;
+}
+.preview-demo { --tint: #f9eae1 }
+.preview-validation { --tint: #e1edfc }
+.work-screen {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 12px 26px -10px #19284b35, 0 0 0 1px #17284b0d;
+}
+.window-title { display: grid; position: relative; place-items: center; height: 42px; border-bottom: 1px solid #eee }
+.window-title i { position: absolute; left: 14px; background: #cdd1da; width: 7px; height: 7px; border-radius: 50%; box-shadow: 11px 0 #cdd1da, 22px 0 #cdd1da }
+/* Show the original wordmark at 70% of its size in the 1330px dashboard. */
+.docomptia-wordmark { width: 101px; height: 24px; background-size: 931px auto; background-position: -10px -11px }
+.project-brand { display: flex; align-items: center; gap: 6px; font-size: 15px; letter-spacing: -.035em; font-weight: 680 }
+.project-brand img { width: 23px }
+.preview-validation .project-brand img { width: 33px }
+.window-title > svg { position: absolute; right: 12px; color: var(--muted); font-size: 18px }
+.work-screen:is(:hover, :focus-visible) .window-title > svg { color: var(--blue) }
+.screen-stack { display: grid; aspect-ratio: 1.92 }
+.preview-demo .screen-stack { aspect-ratio: 16/9 }
+.screen-stack > * { grid-area: 1/1; width: 100%; height: 100%; min-height: 0; object-fit: contain }
+.screen-stack [aria-hidden=true] { opacity: 0 }
+.preview-controls { margin-top: 8px; color: #414958; font-size: 13px; font-weight: 500; gap: 0 }
+.preview-controls button { display: grid; place-items: center; width: 40px; font-size: 16px }
+.preview-controls div { margin-left: auto; gap: 0 }
+.preview-controls div button { width: 30px }
+.preview-controls div button::before { content: ''; width: 8px; height: 8px; background: #a4afc0; border-radius: 8px }
+.preview-controls div button[aria-pressed=true]::before { background: var(--blue); width: 22px }
+.preview-controls button:hover { color: var(--blue) }
+.work-call { justify-content: space-between; gap: 20px; flex-wrap: wrap; background: #f3f6ff url('/zellige-corner.svg') right -40px top -36px / 170px no-repeat; border-radius: 24px; padding: clamp(24px, 4vw, 52px) }
+.work-call p { margin-top: 8px }
+dialog.validation, dialog.story { width: min(840px, 94%) }
+dialog.validation p { margin-bottom: 20px }
+@media (prefers-reduced-motion: no-preference) {
+  .screen-stack img { transition: opacity .65s }
+  .work-screen { transition: transform .32s ease, box-shadow .32s ease }
+  .window-title > svg { transition: transform .25s ease, color .25s ease }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-screen:hover {
+    transform: translateY(-3px) scale(1.012);
+    box-shadow: 0 16px 32px -10px #19284b48, 0 0 0 1px #17284b12;
+  }
+  .work-screen:hover .window-title > svg { transform: translate(2px, -2px) }
+}
+@media (max-width: 900px) {
+  .work-row, .work-row:nth-of-type(even) { grid-template-columns: 100%; gap: 26px }
+  .work-preview { order: -1 }
+  .work-row h3 { margin: 12px 0 }
+  .work-stack { margin: 18px 0 }
+}
+@media (max-width: 480px) {
+  .work-preview { padding: 2% 1.5% 0; border-radius: 16px }
+  .window-title { height: 36px }
+  .project-brand { font-size: 13px }
+  .preview-controls { margin-top: 2px; font-size: 12px }
+  .preview-controls div button { width: 25px }
+  .preview-controls > button { width: 32px }
+  .work-stack { gap: 10px; font-size: 13px }
+  .work-stack span { gap: 4px }
+  .work-stack svg { font-size: 15px }
+}

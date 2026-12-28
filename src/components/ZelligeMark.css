@@ -1,0 +1,43 @@
+.zellige {
+  position: relative;
+  width: 38%;
+  flex-shrink: 0;
+}
+.zellige svg { display: block; width: 100% }
+.zellige button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--muted);
+  font-size: 14px;
+  padding-inline: 8px;
+}
+.zellige button:hover { color: var(--blue) }
+.zellige button span { font-size: 1.25em; vertical-align: middle }
+
+@media (prefers-reduced-motion: no-preference) {
+  .zellige .tile {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: assemble 780ms cubic-bezier(.2,.8,.24,1) backwards;
+  }
+  .zellige .monogram { animation: ink-in 480ms 1.85s both }
+  .zellige .mosaic { animation: fade-tiles 250ms 2.18s forwards }
+}
+@keyframes assemble {
+  from { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.35) }
+  45% { opacity: 1 }
+  to { opacity: 1; transform: none }
+}
+@keyframes ink-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fade-tiles { to { opacity: 0; visibility: hidden } }
+
+@media (max-width: 820px) {
+  .intro { position: relative; padding-top: 42px; padding-bottom: 44px }
+  .intro .eyebrow { display: block; max-width: calc(100% - 85px); line-height: 16px }
+  .zellige { position: absolute; right: 0; top: 8px; width: 78px }
+  .zellige button { inset: 0; width: 100%; color: transparent; font-size: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zellige .mosaic, .zellige button { display: none }
+}
