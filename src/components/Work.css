@@ -10,7 +10,7 @@
 .work-row:nth-of-type(even) { grid-template-columns: 59% 36% }
 .work-row:nth-of-type(even) .work-preview { order: -1 }
 .work-row h3 { font-size: clamp(28px, 2.7vw, 40px); margin: 16px 0; text-wrap: balance }
-.work-stack, .work-stack span, .work-action, .work-call, .work-call button, .preview-controls, .preview-controls div {
+.work-stack, .work-stack span, .work-action, .work-call, .work-call button, .preview-controls {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -22,12 +22,13 @@
 .work-action:hover { background: var(--blue) }
 .work-preview {
   --tint: #ddf5ee;
+  --accent: #096851;
   background: linear-gradient(125deg, #ffffff60, transparent), var(--tint);
   border-radius: 24px;
   padding: 3% 2.5% .6%;
   min-width: 0;
 }
-.preview-demo { --tint: #f9eae1 }
+.preview-demo { --tint: #f9eae1; --accent: #a53d1e }
 .work-screen {
   display: block;
   width: 100%;
@@ -44,28 +45,60 @@
 .project-brand img { width: 23px }
 .window-title > svg { position: absolute; right: 12px; color: var(--muted); font-size: 18px }
 .work-screen:is(:hover, :focus-visible) .window-title > svg { color: var(--blue) }
-.screen-stack { display: grid; aspect-ratio: 1.92 }
+.screen-stack { overflow: hidden; display: grid; aspect-ratio: 1.92 }
 .preview-demo .screen-stack { aspect-ratio: 16/9 }
 .screen-stack > * { grid-area: 1/1; width: 100%; height: 100%; min-height: 0; object-fit: contain }
 .screen-stack [aria-hidden=true] { opacity: 0 }
-.preview-controls { margin-top: 8px; color: #414958; font-size: 13px; font-weight: 500; gap: 0 }
-.preview-controls button { display: grid; place-items: center; width: 40px; font-size: 16px }
-.preview-controls div { margin-left: auto; gap: 0 }
-.preview-controls div button { width: 30px }
-.preview-controls div button::before { content: ''; width: 8px; height: 8px; background: #a4afc0; border-radius: 8px }
-.preview-controls div button[aria-pressed=true]::before { background: var(--blue); width: 22px }
-.preview-controls button:hover { color: var(--blue) }
+.preview-controls { margin: 8px 0 3px; gap: 4px; color: #414958; font-size: 13px }
+.preview-controls button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  border-radius: 9px;
+  flex: 1;
+  overflow: hidden;
+}
+.preview-controls button:first-child { flex: 0 0 44px; font-size: 16px; border-radius: 50% }
+.preview-controls button:hover { color: var(--accent); background: #ffffff70 }
+.preview-controls button[aria-pressed=true] {
+  background: white;
+  color: var(--accent);
+  box-shadow: 0 2px 6px #142b440b;
+}
+.chapter-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+}
+.preview-story .chapter-progress { animation: work-progress 5s linear both }
+.preview-demo .chapter-progress { transform: scaleX(var(--played, 0)) }
+@keyframes work-progress { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+dialog.work-zoom { width: min(1330px, 96vw); background: white }
+.work-zoom img { margin: 0 auto; max-height: 82dvh; object-fit: contain }
+.zoom-controls { display: flex; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--line) }
+.zoom-controls strong { font-size: 14px; margin-left: 8px }
+.zoom-controls button { display: grid; place-items: center; width: 44px; font-size: 20px; border-radius: 50% }
+.zoom-controls button:last-child { margin-left: auto }
+.zoom-controls button:hover { color: var(--blue); background: var(--soft) }
 .work-call { justify-content: space-between; gap: 20px; flex-wrap: wrap; background: #f3f6ff url('/zellige-corner.svg') right -40px top -36px / 170px no-repeat; border-radius: 24px; padding: clamp(24px, 4vw, 52px) }
 .work-call p { margin-top: 8px }
 dialog.story { width: min(840px, 94%) }
 @media (prefers-reduced-motion: no-preference) {
-  .screen-stack img { transition: opacity .65s }
+  .screen-stack img { transition: opacity .42s ease, transform .55s cubic-bezier(.2,.7,.25,1) }
+  .screen-stack img[aria-hidden=true] { transform: scale(1.025) }
+  .preview-controls button { transition: background .2s, color .2s }
+  .preview-demo .chapter-progress { transition: transform .24s linear }
   .work-screen { transition: transform .32s ease, box-shadow .32s ease }
   .window-title > svg { transition: transform .25s ease, color .25s ease }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .work-screen:hover {
-    transform: translateY(-3px) scale(1.012);
+    transform: perspective(1250px) translateY(-3px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.008);
     box-shadow: 0 16px 32px -10px #19284b48, 0 0 0 1px #17284b12;
   }
   .work-screen:hover .window-title > svg { transform: translate(2px, -2px) }
@@ -81,19 +114,16 @@ dialog.story { width: min(840px, 94%) }
   .window-title { height: 36px }
   .project-brand { font-size: 13px }
   .preview-controls { margin-top: 2px; font-size: 12px }
-  .preview-controls div button { width: 25px }
-  .preview-controls > button { width: 32px }
+  .preview-controls button:first-child { flex-basis: 36px }
   .work-stack { gap: 10px; font-size: 13px }
   .work-stack span { gap: 4px }
   .work-stack svg { font-size: 15px }
 }
-.work-preview:not(.preview-demo) .work-screen { touch-action: pan-y pinch-zoom }
+.work-preview .work-screen { touch-action: pan-y pinch-zoom }
 @media (max-width: 600px) {
   .work-row { gap: 18px; padding-block: 30px }
   .work-row h3 { font-size: 25px; margin: 8px 0 12px }
   .work-preview { margin-inline: -2%; padding: 2% 1.5% 0 }
   .work-action, .work-call button { width: 100%; justify-content: center }
-  .preview-controls div button { width: clamp(32px, 10.5vw, 44px) }
-  .preview-controls > button { width: 40px }
   .work-call { padding: 20px }
 }
