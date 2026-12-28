@@ -1,0 +1,88 @@
+#contact {
+  color: white;
+  background: #13151c;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 18px;
+}
+#contact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/zellige-corner.svg') repeat 0 0 / 184px;
+  mask-image: radial-gradient(ellipse 42% 72% at 0 0, black, transparent),
+              radial-gradient(ellipse 34% 64% at 100% 100%, black, transparent);
+  filter: brightness(1.9);
+  opacity: .65;
+  pointer-events: none;
+  z-index: -1;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 46% 46%;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: clamp(52px, 7vw, 100px);
+}
+.contact-availability, .contact-details div, #contact .primary, .footer-nav, .footer-bottom,
+#contact nav, .back-top, .footer-bottom a { display: flex; align-items: center; gap: 9px }
+.contact-availability { font-size: 14px; color: #e2e6ef }
+.contact-availability::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ae1ac;
+  box-shadow: 0 0 0 4px #6ae1ac1a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-availability::before { animation: availability-glow 2.4s ease-out 2 }
+}
+@keyframes availability-glow { to { box-shadow: 0 0 0 10px transparent } }
+#contact h2 { font-size: clamp(40px, 5vw, 64px); letter-spacing: -.05em; line-height: 1.06; margin: 22px 0 18px }
+#contact p { color: #c3c8d4; max-width: 440px }
+#contact .primary { border-radius: 999px; font-size: 15px; padding-inline: 21px }
+.contact-grid > div .primary { margin: 26px 0 32px; background: white; color: var(--ink) }
+.contact-grid > div .primary:hover { background: #e1e9ff }
+.contact-details { position: relative; font-size: 15px }
+.contact-details div:first-child, .footer-bottom { color: #b7bfce }
+.contact-details button { display: grid; place-items: center; width: 40px; margin-left: -6px }
+.contact-details button:hover, #contact a:hover { color: #b5caff }
+.contact-details [role=status] { position: absolute; top: 100%; color: #b5caff; font-size: 14px }
+#contact form { color-scheme: dark }
+#contact label { font-size: 15px; font-weight: 500; margin-bottom: 18px }
+#contact input, #contact textarea {
+  margin-top: 8px;
+  padding: 14px 16px;
+  color: white;
+  background: #20232c;
+  border: 1px solid #525866;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+#contact textarea { resize: vertical; min-height: 114px }
+#contact ::placeholder { color: #a9b0c1 }
+#contact form p { font-size: 14px; margin-bottom: 16px }
+#contact form .primary { background: #315def }
+#contact form .primary:hover { background: #214fdd }
+.footer-nav, .footer-bottom { justify-content: space-between; font-size: 15px }
+.footer-nav { border-top: 1px solid #373b46; padding: 26px 0 }
+#contact nav { gap: clamp(16px, 2.5vw, 38px) }
+#contact nav a, .back-top { display: inline-flex; align-items: center; min-height: 44px }
+.footer-bottom { font-size: 14px }
+.footer-bottom a { gap: 4px }
+@media (max-width: 800px) {
+  .contact-grid { grid-template-columns: 1fr; gap: 44px }
+  .footer-nav { flex-wrap: wrap; gap: 22px; padding-bottom: 12px }
+  .footer-nav nav { order: 1; width: 100%; justify-content: space-between }
+}
+@media (max-width: 560px) {
+  .footer-bottom { flex-direction: column-reverse; gap: 12px; align-items: start }
+  .footer-nav img { width: 118px }
+  .footer-nav, .footer-bottom { font-size: 14px }
+  #contact nav { gap: 10px; flex-wrap: wrap }
+  #contact form .primary { width: 100% }
+  #contact h2 { font-size: clamp(34px, 10.4vw, 48px) }
+}

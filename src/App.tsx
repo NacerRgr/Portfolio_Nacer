@@ -1,39 +1,44 @@
-import { lazy } from "react";
-import Box from "@mui/material/Box";
-import { SkipLink } from "./components/SkipLink";
-import { Masthead } from "./components/Masthead";
-import { Hero } from "./components/Hero";
-import { SlideDeckProvider, SlideViewport, type Slide } from "./components/SlideDeck";
+import { Footer } from './components/Footer'
+import { Faq } from './components/Faq'
+import { Process } from './components/Process'
+import { Services } from './components/Services'
+import { FiArrowUpRight, FiCalendar } from 'react-icons/fi'
+import { Navigation } from './components/Navigation'
+import { HeroWorkflow } from './components/HeroWorkflow'
+import { useState } from 'react'
+import { CompanyCarousel, ProjectDialog, type Panel } from './components/Consulting'
+import { Work } from './components/Work'
+import { About } from './components/About'
 
-// Home ships in the main bundle; every other slide is its own chunk, loaded when the browser is idle
-// (see SlideTrack) or as soon as someone navigates to it.
-const Services = lazy(() => import("./components/Services").then((m) => ({ default: m.Services })));
-const Projects = lazy(() => import("./components/Projects").then((m) => ({ default: m.Projects })));
-const HowIWork = lazy(() => import("./components/HowIWork").then((m) => ({ default: m.HowIWork })));
-const Experience = lazy(() => import("./components/Experience").then((m) => ({ default: m.Experience })));
-const Skills = lazy(() => import("./components/Skills").then((m) => ({ default: m.Skills })));
-const Contact = lazy(() => import("./components/Contact").then((m) => ({ default: m.Contact })));
+export default function App() {
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const book = () => setPanel('booking')
 
-const slides: Slide[] = [
-  { id: "main", label: "Home", content: <Hero /> },
-  { id: "services", label: "Services", content: <Services /> },
-  { id: "projects", label: "Projects", content: <Projects /> },
-  { id: "how-i-work", label: "Process", content: <HowIWork /> },
-  { id: "experience", label: "Experience", content: <Experience /> },
-  { id: "skills", label: "Skills", content: <Skills /> },
-  { id: "contact", label: "Contact", content: <Contact /> },
-];
-
-function App() {
-  return (
-    <SlideDeckProvider slides={slides}>
-      <Box sx={{ height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <SkipLink />
-        <Masthead />
-        <SlideViewport />
-      </Box>
-    </SlideDeckProvider>
-  );
+  return <>
+    <a className="skip" href="#main">Skip to content</a>
+    <Navigation book={book} />
+    <main id="main">
+      <section className="wrap intro">
+        <div>
+          <span className="eyebrow">Available for new projects</span>
+          <h1>Your technical partner,<br />from idea to impact.</h1>
+          <p>Work directly with a software engineer who builds, automates and maintains your product.</p>
+          <div className="actions">
+            <button className="primary" onClick={book} aria-describedby="call-details"><FiCalendar aria-hidden="true" />Book a free 30-min call</button>
+            <a href="#work">See client results <FiArrowUpRight aria-hidden="true" /></a>
+            <small id="call-details">Google Meet · No commitment</small>
+          </div>
+        </div>
+        <HeroWorkflow />
+      </section>
+      <CompanyCarousel />
+      <Services open={setPanel} />
+      <Work open={setPanel} />
+      <Process book={book} />
+      <About book={book} />
+      <Faq open={setPanel} />
+    </main>
+    <Footer book={book} />
+    {panel && <ProjectDialog key={panel} panel={panel} open={setPanel} close={() => setPanel(null)} />}
+  </>
 }
-
-export default App;

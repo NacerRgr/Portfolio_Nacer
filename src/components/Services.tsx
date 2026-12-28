@@ -1,83 +1,78 @@
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import { alpha } from "@mui/material/styles";
-import { RobotIcon, ServerIcon, WindowIcon, CloudIcon, IconWash, type WashTint } from "./SketchIcons";
-import { services } from "../data/cv";
-import { Section } from "./Section";
-import { colors, fonts, shortPhone } from "../theme";
+import { useState } from 'react'
+import { FiArrowRight, FiArrowUpRight, FiCalendar, FiCheck, FiCode, FiFileText, FiGrid, FiLayers, FiMessageCircle, FiZap } from 'react-icons/fi'
+import type { Panel } from './Consulting'
+import './Services.css'
 
-const SERVICE_ICONS = [RobotIcon, ServerIcon, WindowIcon, CloudIcon];
-// Each service gets a wash from the painting: sunlit peach, sky, foliage, sky.
-const SERVICE_TINTS: WashTint[] = ["peach", "sky", "leaf", "sky"];
-
-// Four equal paper cards: icon, title, one outcome line, three tags. Nothing else.
-// Hover lifts the card and tilts the icon (transform-only).
-const gridSx = {
-  display: "grid",
-  gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
-  gap: { xs: 1.25, sm: 2 },
-} as const;
-
-const cardSx = {
-  position: "relative",
-  p: { xs: 1.75, md: 2.5 },
-  bgcolor: alpha(colors.bgRaised, 0.7),
-  border: `1px solid ${colors.line}`,
-  borderRadius: "18px",
-  // Phones: icon beside the text in a compact row.
-  display: { xs: "grid", sm: "block" },
-  gridTemplateColumns: "44px minmax(0, 1fr)",
-  columnGap: 1.75,
-  alignItems: "start",
-  transition: "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease",
-  "& .wash": { transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)" },
-  "@media (hover: hover)": {
-    "&:hover": { transform: "translateY(-4px)", borderColor: alpha(colors.accentMuted, 0.7), boxShadow: `0 22px 40px -26px ${alpha(colors.navy, 0.45)}` },
-    "&:hover .wash": { transform: "rotate(-8deg) scale(1.06)" },
+const services = [
+  {
+    label: 'I want to launch a product', icon: FiLayers, scene: 'launch',
+    title: 'Get your first version into customers’ hands.',
+    detail: 'We’ll pick the one thing your customers need most. I’ll build it, put it online and help you test it with real users.',
+    link: 'See what I built for BrainUp', panel: 'story',
   },
-  [shortPhone]: { py: 1.25 },
-} as const;
+  {
+    label: 'My app needs fixing or improving', icon: FiCode, scene: 'fix',
+    title: 'Fix what’s getting in your customers’ way.',
+    detail: 'Show me where people get stuck. I’ll trace the issue, make the change and test the release against the parts your team relies on.',
+    link: 'Describe the issue', panel: 'brief',
+  },
+  {
+    label: 'My team repeats the same tasks', icon: FiZap, scene: 'automate',
+    title: 'Stop entering the same data twice.',
+    detail: 'I’ll connect your tools so information moves between them automatically. For BrainUp, that meant turning invoices into accounting exports.',
+    link: 'See the invoice workflow', panel: 'story',
+  },
+  {
+    label: 'We answer the same questions every day', icon: FiMessageCircle, scene: 'support',
+    title: 'Give customers faster answers on WhatsApp.',
+    detail: 'An AI assistant checks your catalog and order data to answer routine questions. Your team can take over the same chat whenever needed.',
+    link: 'Watch the Atlas Home demo', panel: 'demo',
+  },
+] as const
 
-const tagSx = {
-  display: "inline-block",
-  px: 1,
-  py: "2px",
-  borderRadius: 999,
-  bgcolor: alpha(colors.navy, 0.045),
-  color: "text.secondary",
-  fontSize: "0.72rem",
-  fontWeight: 600,
-  whiteSpace: "nowrap",
-} as const;
+function Preview({ scene }: { scene: typeof services[number]['scene'] }) {
+  return <div className="service-preview" aria-hidden="true">
+    {scene === 'support' ? <div className="sample-chat">
+      <span>Where’s my order?</span>
+      <span>Your order shipped today. <FiCheck /></span>
+    </div> : scene === 'automate' ? <div className="sample-export">
+      <span><FiFileText />Invoice</span><FiArrowRight /><FiZap /><FiArrowRight /><span><FiGrid />Export</span>
+    </div> : <div className={'sample-window ' + scene}>
+      <div><i/><i/><i/></div>
+      {scene === 'fix' ? <div className="sample-status">
+        <span>Upload failed</span><span><FiCheck /> File uploaded</span>
+      </div> : <div className="sample-product">
+        <div><FiLayers /> Projects</div>
+        <svg viewBox="0 0 124 48" fill="none">
+          <path d="M1 43 L22 30 L44 36 L68 14 L89 21 L122 3" stroke="currentColor" strokeWidth="3" pathLength="1"/>
+        </svg>
+      </div>}
+    </div>}
+  </div>
+}
 
-export function Services() {
-  return (
-    <Section id="services" index={1} title="What I Can Build for You" intro="Software that removes busywork and holds up in production.">
-      <Box sx={gridSx}>
-        {services.map((service, index) => {
-          const Icon = SERVICE_ICONS[index];
-          return (
-            <Box key={service.title} sx={cardSx}>
-              <Box className="wash" sx={{ width: "fit-content", gridRow: { xs: "span 3", sm: "auto" } }}>
-                <IconWash tint={SERVICE_TINTS[index]} size={{ xs: 44, md: 52 }}>
-                  <Icon sx={{ fontSize: { xs: 24, md: 28 } }} />
-                </IconWash>
-              </Box>
-              <Typography component="h3" sx={{ mt: { xs: 0.25, sm: 1.5 }, fontFamily: fonts.display, fontWeight: 700, fontSize: { xs: "1.02rem", md: "1.12rem" }, letterSpacing: "-0.01em" }}>
-                {service.title}
-              </Typography>
-              <Typography sx={{ mt: 0.5, color: "text.secondary", lineHeight: 1.5, fontSize: { xs: "0.85rem", md: "0.88rem" } }}>{service.pitch}</Typography>
-              <Box component="ul" aria-label={`${service.title} examples`} sx={{ m: 0, mt: { xs: 1, sm: 1.5 }, p: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: 0.6 }}>
-                {service.tags.map((tag) => (
-                  <Box component="li" key={tag} sx={tagSx}>
-                    {tag}
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          );
-        })}
-      </Box>
-    </Section>
-  );
+export function Services({ open }: { open: (panel: Panel) => void }) {
+  const [selected, select] = useState(0)
+  const service = services[selected]
+  return <section className="wrap services" id="services" aria-labelledby="needs">
+    <div>
+      <h2 id="needs">What’s holding your business back?</h2>
+      <p>Choose your situation to see how I can help.</p>
+      <div className="situations">
+        {services.map(({ label, icon: Icon }, index) =>
+          <button key={label} aria-pressed={index === selected} aria-controls="solution" onClick={() => select(index)}>
+            <Icon aria-hidden="true" />{label}<FiArrowRight aria-hidden="true" />
+          </button>)}
+      </div>
+    </div>
+    <article id="solution" aria-live="polite" aria-atomic="true">
+      <Preview key={service.scene} scene={service.scene} />
+      <h3>{service.title}</h3>
+      <p>{service.detail}</p>
+      <div className="service-links">
+        <button className="primary" onClick={() => open('booking')}><FiCalendar aria-hidden="true" />Discuss my project</button>
+        <button className="link" onClick={() => open(service.panel)}>{service.link}<FiArrowUpRight aria-hidden="true" /></button>
+      </div>
+    </article>
+  </section>
 }
