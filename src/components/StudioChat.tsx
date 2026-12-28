@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCalendar, FiGrid, FiMessageCircle, FiRotateCcw, FiX } from 'react-icons/fi'
 import type { Panel } from './Consulting'
+import { about, questions } from '../data/portfolio'
 import './StudioChat.css'
 
 const topics = [
@@ -18,17 +19,31 @@ const actions = {
 }
 
 type Reply = { text: string, links: Panel[] }
-type Turn = { question: string, reply: Reply, fallback?: boolean }
-const preview = import.meta.env.NSTUDIO_PREVIEW
-const enabled = import.meta.env.DEV || preview
+type Turn = { question: string, reply: Reply }
 
-// Built-in navigation and backup replies work without a model.
+const faqPatterns = [
+  /\b(price|cost|pricing|budget|quote|how much)\b/,
+  /\b(timeline|deadline|how long)\b/,
+  /\b(existing|bug|fix)\b/,
+  /\bidea\b/,
+  /\b(ownership|own|source code)\b/,
+  /\b(maintenance|after launch)\b/,
+  /\b(stay in touch|updates|communication)\b/,
+  /\bwhat happens on the free call\b/,
+]
+
 function guide(question: string): Reply {
-  const q = question.toLowerCase()
+  const q = question.toLowerCase().replace(/\s+/g, ' ')
+  const faq = questions.find(([title]) => title.toLowerCase() === q)
+    ?? questions[faqPatterns.findIndex(pattern => pattern.test(q))]
+  if (faq) return { text: faq[1], links: ['brief', 'booking'] }
+  if (/\b(st|stm|stmicroelectronics|st microelectronics|jenkins)\b/.test(q)) {
+    return { text: 'Nacer worked as a full-stack engineer at STMicroelectronics, covering frontend, backend and CI/CD.', links: ['brief', 'booking'] }
+  }
   if (/\b(book|call|calendar|meeting|schedule|consultation)\b/.test(q)) {
     return { text: 'Choose a time for a free 30-minute Google Meet with Nacer. Bring an idea or a problem you’d like to solve.', links: ['booking'] }
   }
-  if (/\b(estimate|quote|budget|pricing|price|cost|how much|timeline|how long)\b/.test(q)) {
+  if (/\b(estimate|estimates)\b/.test(q)) {
     return { text: 'For a written estimate, tell Nacer what you want to build, what you already have and your target date. You can send a brief or discuss it on a free call.', links: ['brief', 'booking'] }
   }
   if (/\b(whatsapp|atlas|chatbots?|support|ai)\b/.test(q)) {
@@ -37,7 +52,7 @@ function guide(question: string): Reply {
   if (/\b(invoice|invoices|docomptia|brainup|automation|automate)\b/.test(q)) {
     return { text: 'Nacer built Docomptia for BrainUp. It reads invoices and prepares accounting exports so the team can review entries without retyping them.', links: ['story', 'brief'] }
   }
-  if (/\b(projects|portfolio|examples|work|demos?)\b/.test(q)) {
+  if (/\b(projects?|portfolio|examples|work|demos?)\b/.test(q)) {
     return { text: 'Would you like to see how Docomptia handles invoices or watch Atlas Home answer WhatsApp questions?', links: ['story', 'demo'] }
   }
   if (/\b(services|build|app|website|saas|software|improve)\b/.test(q)) {
@@ -45,6 +60,9 @@ function guide(question: string): Reply {
   }
   if (/\b(contact|email|talk|human|message)\b/.test(q)) {
     return { text: 'You can write to Nacer by email or choose a time to talk.', links: ['brief', 'booking'] }
+  }
+  if (/\b(nacer|languages?|location|based|experience)\b/.test(q)) {
+    return { text: 'Nacer is based in ' + about.location + ' and speaks ' + about.languages + '. ' + about.experience, links: ['brief', 'booking'] }
   }
   return { text: 'I can help with services, projects, estimates or booking. For a specific question, you can write directly to Nacer.', links: ['brief'] }
 }
@@ -55,13 +73,11 @@ export function StudioChat({ open }: { open: (panel: Panel) => void }) {
   const firstTopic = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [turns, setTurns] = useState<Turn[]>([])
-  const request = useRef<AbortController | null>(null)
-  const [pending, setPending] = useState('')
   const [draft, setDraft] = useState('')
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [turns, pending])
+  }, [turns])
 
   function showQuestions() {
     firstTopic.current?.focus({ preventScroll: true })
@@ -69,51 +85,16 @@ export function StudioChat({ open }: { open: (panel: Panel) => void }) {
   }
 
   function reset() {
-    request.current?.abort()
-    request.current = null
-    setPending('')
     setTurns([])
     setDraft('')
     input.current?.focus()
   }
 
-  async function ask(value: string) {
+  function ask(value: string) {
     const question = value.trim()
-    if (!question || request.current) return
-    const backup = guide(question)
-    if (!enabled) {
-      setTurns(previous => [...previous, { question, reply: backup }])
-      return
-    }
-    const controller = new AbortController()
-    request.current = controller
-    setPending(question)
-    const timeout = setTimeout(() => controller.abort(), 40000)
-    try {
-      const history = turns.filter(t => !t.fallback).slice(-3).map(t => ({
-        question: t.question, answer: t.reply.text.slice(0, 800),
-      }))
-      const response = await fetch('/api/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, history }), signal: controller.signal,
-      })
-      if (!response.ok) throw new Error('Chat unavailable')
-      const { text } = await response.json()
-      if (typeof text !== 'string' || !text.trim()) throw new Error('Empty answer')
-      if (request.current !== controller) return
-      const links = backup.links.length === 1 && backup.links[0] === 'brief' ? guide(text).links : backup.links
-      setTurns(previous => [...previous, { question, reply: { text, links } }])
-    } catch {
-      if (request.current === controller) {
-        setTurns(previous => [...previous, { question, reply: backup, fallback: true }])
-      }
-    } finally {
-      clearTimeout(timeout)
-      if (request.current === controller) {
-        request.current = null
-        setPending('')
-      }
-    }
+    if (!question) return
+    const reply = guide(question)
+    setTurns(previous => [...previous, { question, reply }])
   }
 
   function goTo(panel: Panel) {
@@ -132,8 +113,8 @@ export function StudioChat({ open }: { open: (panel: Panel) => void }) {
       <div className="chat-shell">
         <div className="chat-head">
           <img src="/nstudio-mark.svg" width="34" height="33" alt="" />
-          <div><h2 id="chat-title">NStudio guide</h2><span>{enabled ? 'AI assistant' : 'Automated replies'}</span></div>
-          {(turns.length > 0 || pending) && <button aria-label="Start over" title="Start over"
+          <div><h2 id="chat-title">NStudio guide</h2><span>Automated replies</span></div>
+          {turns.length > 0 && <button aria-label="Start over" title="Start over"
             onClick={reset}><FiRotateCcw /></button>}
           <button aria-label="Close chat" onClick={() => dialog.current?.close()}><FiX /></button>
         </div>
@@ -143,35 +124,29 @@ export function StudioChat({ open }: { open: (panel: Panel) => void }) {
             <p>Explore Nacer’s work or plan a first call.</p>
           </div>
           <div className="chat-topics" id="chat-topics">
-            {topics.map(({ label, icon: Icon, book }, index) => <button key={label} disabled={!!pending && !book} ref={index === 0 ? firstTopic : undefined}
+            {topics.map(({ label, icon: Icon, book }, index) => <button key={label} ref={index === 0 ? firstTopic : undefined}
               onClick={() => book ? goTo('booking') : ask(label)}>
               <Icon aria-hidden="true" />{label}
             </button>)}
           </div>
           <div role="log" aria-label="Conversation" aria-live="polite">
-            {turns.map(({ question, reply, fallback }, index) => <div className="chat-turn" key={index}>
+            {turns.map(({ question, reply }, index) => <div className="chat-turn" key={index}>
               <p className="chat-question" dir="auto">{question}</p>
-              {fallback && <small>AI unavailable · Showing a preset answer</small>}
               <p className="chat-reply" dir="auto">{reply.text}</p>
               {reply.links.map(key => <button key={key} onClick={() => goTo(key)}>{actions[key]}<FiArrowUpRight /></button>)}
             </div>)}
-            {pending && <div className="chat-turn">
-              <p className="chat-question" dir="auto">{pending}</p>
-              <p className="chat-reply" role="status">Checking the portfolio…</p>
-            </div>}
           </div>
         </div>
-        <form className="chat-compose" onSubmit={event => { event.preventDefault(); if (!pending) { void ask(draft); setDraft('') } }}>
+        <form className="chat-compose" onSubmit={event => { event.preventDefault(); ask(draft); setDraft('') }}>
           <button type="button" className="chat-questions" aria-controls="chat-topics" onClick={showQuestions}>
             <FiGrid aria-hidden="true" />Show questions
           </button>
           <div>
             <input ref={input} aria-label="Your question" placeholder="Ask about NStudio…" value={draft}
               autoComplete="off" maxLength={500} dir="auto" onChange={event => setDraft(event.target.value)} />
-            <button type="submit" disabled={!!pending || !draft.trim()} aria-label="Send question"><FiArrowUp /></button>
+            <button type="submit" disabled={!draft.trim()} aria-label="Send question"><FiArrowUp /></button>
           </div>
-          <small>{preview ? 'NVIDIA may retain chats to improve its AI. Avoid private details.' :
-            import.meta.env.DEV ? 'Local AI · Chat clears when you reload' : 'Preset answers · Chat clears when you reload'}</small>
+          <small>Chat stays in this tab and clears on reload.</small>
         </form>
       </div>
     </dialog>
